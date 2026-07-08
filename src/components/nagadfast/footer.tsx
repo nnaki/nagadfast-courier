@@ -1,9 +1,7 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
   Zap,
@@ -11,176 +9,202 @@ import {
   Phone,
   MapPin,
   Facebook,
-  Twitter,
+  Instagram,
   Linkedin,
   Youtube,
-  ArrowRight,
-  Send,
+  Twitter,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { useNavigation, type PageId } from '@/lib/store';
 
-const footerLinks = {
-  'Product': [
-    { label: 'Merchant Portal', href: '#' },
-    { label: 'Rider App', href: '#' },
-    { label: 'NagadMart', href: '#nagadmart' },
-    { label: 'Customer App', href: '#' },
-    { label: 'Enterprise', href: '#enterprise' },
-    { label: 'Pricing', href: '#merchant-solutions' },
-  ],
-  'Solutions': [
-    { label: 'E-commerce Logistics', href: '#' },
-    { label: 'COD Management', href: '#' },
-    { label: 'Warehouse & Fulfillment', href: '#' },
-    { label: 'Last-Mile Delivery', href: '#' },
-    { label: 'AI Fraud Detection', href: '#' },
-    { label: 'Payment Settlement', href: '#' },
-  ],
-  'Resources': [
-    { label: 'Developer Portal', href: '#developers' },
-    { label: 'API Documentation', href: '#' },
-    { label: 'Help Center', href: '#' },
-    { label: 'Blog', href: '#' },
-    { label: 'Case Studies', href: '#' },
-    { label: 'Status Page', href: '#' },
-  ],
-  'Company': [
-    { label: 'About Us', href: '#careers' },
-    { label: 'Careers', href: '#careers' },
-    { label: 'Press & Media', href: '#' },
-    { label: 'Contact', href: '#' },
-    { label: 'Privacy Policy', href: '#' },
-    { label: 'Terms of Service', href: '#' },
-  ],
-};
+interface FooterLink {
+  label: string;
+  pageId?: PageId;
+  href?: string;
+}
+
+const serviceLinks: FooterLink[] = [
+  { label: 'সেম-ডে ডেলিভারি', pageId: 'pricing' },
+  { label: 'নেক্সট ডে ডেলিভারি', pageId: 'pricing' },
+  { label: 'রেগুলার ডেলিভারি', pageId: 'pricing' },
+  { label: 'COD কালেকশন', pageId: 'pricing' },
+  { label: 'এসএমই সলিউশন', pageId: 'merchant' },
+  { label: 'এন্টারপ্রাইজ সলিউশন', pageId: 'enterprise' },
+];
+
+const companyLinks: FooterLink[] = [
+  { label: 'আমাদের সম্পর্কে', pageId: 'about' },
+  { label: 'ক্যারিয়ার', pageId: 'career' },
+  { label: 'ব্লগ', pageId: 'blog' },
+  { label: 'ইনভেস্টর', pageId: 'investor' },
+  { label: 'প্রেস রিলিজ', pageId: 'about' },
+  { label: 'যোগাযোগ', pageId: 'contact' },
+];
+
+const supportLinks: FooterLink[] = [
+  { label: 'সাহায্য কেন্দ্র', pageId: 'contact' },
+  { label: 'ডেভেলপার API', pageId: 'developer' },
+  { label: 'শিপিং ক্যালকুলেটর', pageId: 'calculator' },
+  { label: 'শর্তাবলী', pageId: 'about' },
+  { label: 'গোপনীয়তা নীতি', pageId: 'about' },
+  { label: 'রিফান্ড পলিসি', pageId: 'about' },
+];
 
 const socialLinks = [
   { icon: Facebook, href: '#', label: 'Facebook' },
-  { icon: Twitter, href: '#', label: 'Twitter' },
+  { icon: Instagram, href: '#', label: 'Instagram' },
   { icon: Linkedin, href: '#', label: 'LinkedIn' },
   { icon: Youtube, href: '#', label: 'YouTube' },
+  { icon: Twitter, href: '#', label: 'X (Twitter)' },
 ];
 
 export default function Footer() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-50px' });
-  const [email, setEmail] = useState('');
+  const { navigate } = useNavigation();
 
-  const handleNewsletter = () => {
-    if (email.includes('@')) {
-      toast.success('Subscribed successfully! Welcome to NagadFast.');
-      setEmail('');
-    } else {
-      toast.error('Please enter a valid email address');
-    }
+  const handleLinkClick = (link: FooterLink) => {
+    if (link.pageId) navigate(link.pageId);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   return (
-    <footer ref={ref} className="bg-foreground relative">
-      {/* Newsletter Section */}
-      <div className="border-b border-white/10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
-        >
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="text-center lg:text-left">
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">Stay in the Loop</h3>
-              <p className="text-white/50 text-sm sm:text-base">Get product updates, logistics insights, and developer news. No spam, ever.</p>
-            </div>
-            <div className="flex gap-2 w-full max-w-md">
-              <Input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleNewsletter()}
-                className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[oklch(0.68_0.19_50)] h-11"
-              />
-              <Button
-                onClick={handleNewsletter}
-                className="bg-gradient-to-r from-[oklch(0.68_0.19_50)] to-[oklch(0.55_0.22_25)] text-white shadow-lg shrink-0 h-11 px-5"
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Main Footer */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-6">
-          {/* Brand Column */}
-          <div className="col-span-2 sm:col-span-3 lg:col-span-2 mb-4 lg:mb-0">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[oklch(0.68_0.19_50)] to-[oklch(0.55_0.22_25)]">
+    <footer ref={ref} className="bg-foreground text-primary-foreground mt-auto">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={inView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.5 }}
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
+          {/* Column 1 - Brand */}
+          <div className="sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#C41E3A] shadow-lg shadow-primary/20">
                 <Zap className="h-5 w-5 text-white" strokeWidth={2.5} />
               </div>
-              <div>
-                <span className="text-lg font-extrabold text-white">NagadFast</span>
-              </div>
+              <span className="text-xl font-extrabold text-primary-foreground">
+                নাগাদফাস্ট
+              </span>
             </div>
-            <p className="text-sm text-white/40 leading-relaxed mb-6 max-w-xs">
-              Bangladesh&apos;s smartest courier & logistics platform. AI-powered, built for scale, 
-              trusted by 10,000+ merchants.
+
+            <p className="text-sm text-primary-foreground/40 leading-relaxed mb-6 max-w-xs">
+              বাংলাদেশের সবচেয়ে স্মার্ট কুরিয়ার ও লজিস্টিকস প্ল্যাটফর্ম। দ্রুত সর্বত্র নির্ভরযোগ্য।
             </p>
-            <div className="space-y-2 text-sm text-white/40">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[oklch(0.68_0.19_50)]" />
-                <span>Gulshan Avenue, Dhaka 1212, Bangladesh</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-[oklch(0.68_0.19_50)]" />
-                <span>+880 1700-FASTBD (327823)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[oklch(0.68_0.19_50)]" />
-                <span>hello@nagadfast.com.bd</span>
-              </div>
-            </div>
-          </div>
 
-          {/* Link Columns */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4 className="text-sm font-bold text-white mb-4 uppercase tracking-wider">{title}</h4>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="text-sm text-white/40 hover:text-white transition-colors"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
+            {/* Sister Concerns */}
+            <div className="mb-6">
+              <p className="text-xs font-bold text-primary-foreground/50 uppercase tracking-wider mb-2.5">
+                সিস্টার কনসার্ন
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {['নাগাদমার্ট', 'নাগাদএক্সপ্রেস', 'নাগাদ প্রেস', 'নাগাদ নিউজ ২৪', 'নাগাদ রিয়েল এস্টেট'].map((s) => (
+                  <span key={s} className="text-xs px-2.5 py-1 rounded-full bg-primary-foreground/5 border border-primary-foreground/10 text-primary-foreground/40">
+                    {s}
+                  </span>
                 ))}
-              </ul>
+              </div>
             </div>
-          ))}
-        </div>
 
-        {/* Bottom Bar */}
-        <Separator className="my-8 bg-white/10" />
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-white/30">
-            &copy; {new Date().getFullYear()} NagadFast. All rights reserved. Built with ❤️ in Bangladesh.
-          </p>
-          <div className="flex items-center gap-3">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                aria-label={social.label}
-                className="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all"
-              >
-                <social.icon className="h-4 w-4" />
-              </a>
-            ))}
+            {/* Contact info */}
+            <div className="space-y-3 text-sm text-primary-foreground/40 mb-6">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                <span>House # 29, Road # 35, Sector # 07, Uttara, Dhaka 1230, Bangladesh</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 text-primary shrink-0" />
+                <span>+৮৮০ ১৭৭৭-০২০৪৭৫</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 text-primary shrink-0" />
+                <span>info@nagadfast.com</span>
+              </div>
+            </div>
+
+            {/* Social links */}
+            <div className="flex items-center gap-2">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  aria-label={social.label}
+                  className="h-9 w-9 rounded-lg bg-primary-foreground/5 border border-primary-foreground/10 flex items-center justify-center text-primary-foreground/40 hover:text-primary hover:bg-primary/10 hover:border-primary/20 transition-all"
+                >
+                  <social.icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
           </div>
+
+          {/* Column 2 - সার্ভিস */}
+          <div>
+            <h4 className="text-sm font-bold text-primary-foreground mb-5 uppercase tracking-wider">
+              সার্ভিস
+            </h4>
+            <ul className="space-y-3">
+              {serviceLinks.map((link) => (
+                <li key={link.label}>
+                  <button
+                    onClick={() => handleLinkClick(link)}
+                    className="text-sm text-primary-foreground/40 hover:text-primary transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3 - কোম্পানি */}
+          <div>
+            <h4 className="text-sm font-bold text-primary-foreground mb-5 uppercase tracking-wider">
+              কোম্পানি
+            </h4>
+            <ul className="space-y-3">
+              {companyLinks.map((link) => (
+                <li key={link.label}>
+                  <button
+                    onClick={() => handleLinkClick(link)}
+                    className="text-sm text-primary-foreground/40 hover:text-primary transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4 - সাপোর্ট */}
+          <div>
+            <h4 className="text-sm font-bold text-primary-foreground mb-5 uppercase tracking-wider">
+              সাপোর্ট
+            </h4>
+            <ul className="space-y-3">
+              {supportLinks.map((link) => (
+                <li key={link.label}>
+                  <button
+                    onClick={() => handleLinkClick(link)}
+                    className="text-sm text-primary-foreground/40 hover:text-primary transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Bottom bar */}
+      <Separator className="bg-primary-foreground/10" />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-sm text-primary-foreground/30">
+            © ২০২৫ নাগাদফাস্ট। সর্বস্বত্ব সংরক্ষিত।
+          </p>
+          <p className="text-sm text-primary-foreground/30">
+            বিকাশ | নগদ | রকেট | ক্রেডিট/ডেবিট কার্ড
+          </p>
         </div>
       </div>
     </footer>

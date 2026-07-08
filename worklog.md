@@ -1,45 +1,118 @@
 ---
 Task ID: 1
-Agent: Main Agent
-Task: Build NagadFast Public Website (P01) - World-class enterprise landing page
+Agent: Main Orchestrator
+Task: Complete redesign of NagadFast P01 landing page — Bangla-first, dark/light mode, smart portal routing, login system, courier website design
 
 Work Log:
-- Read project structure, configs, package.json
-- Updated globals.css with cream+orange+red NagadFast brand theme (oklch color system)
-- Updated layout.tsx with NagadFast metadata, Inter + Plus Jakarta Sans fonts
-- Created Prisma schema with Lead, ContactSubmission, JobListing, SiteStats, FeaturedProduct models
-- Pushed schema to SQLite database and seeded with realistic Bangladesh logistics data
-- Created 5 API routes: /api/stats, /api/leads, /api/contact, /api/jobs, /api/products
-- Built 11 NagadFast components:
-  1. Navbar - Sticky, glass-effect, responsive with mobile sheet drawer
-  2. HeroSection - Full-viewport, FIXED gradient counter cards, Bangladesh coverage map SVG, live dashboard, floating cards
-  3. StatsSection - 8 KPI cards with icons and descriptions
-  4. HowItWorksSection - 4-step process (Create→Sort→Deliver→Settle) with connection lines
-  5. MerchantSolutions - 6 feature cards, 3 pricing tiers (Silver/Gold/Platinum), demo booking form
-  6. EnterpriseSection - Dark theme, 6 capability cards, benefits checklist, custom pricing form
-  7. TestimonialsSection - 3 Bangla testimonials, trust metrics (12.4% MoM, 99.7% fraud prevention, <50ms API), trust logos
-  8. NagadMartSection - Product grid with real image support, hover effects, top shops carousel
-  9. CareerSection - Company values, journey timeline (2022-2025), live job listings from database
-  10. DeveloperSection - Dark theme, curl code snippet, API endpoint list, sandbox access
-  11. FinalCTASection - Bengali headline, dark card, gradient CTA buttons
-  12. Footer - Newsletter, 4-column link grid, social media, contact info
-- Assembled all 12 components in page.tsx
-- All forms connect to real API endpoints with Zod validation
-- Live counter polls /api/stats every 5 seconds with animated number transitions
-- Fixed broken hero counter card gradients (was using wrong Tailwind approach)
-- Added Bangladesh coverage SVG map to hero dashboard
-- Fixed ESLint error (set-state-in-effect)
-- Updated NagadMart to support real product images with emoji fallback
-- Updated product image URLs in database
-- Browser verified: all 10 sections render, forms work, no console errors
-- Tested responsive at 390px (mobile), 768px (tablet), 1920px (desktop)
+- Analyzed user requirements: Bangla-first content, dark/light mode, smart portal routing, beautiful login, proper courier website design
+- Set up theme infrastructure: ThemeProvider (next-themes), Noto Sans Bengali font, complete dark/light CSS variables in globals.css
+- Updated layout.tsx with ThemeProvider, Bengali font, Bangla SEO metadata
+- Created ThemeToggle component with animated Sun/Moon icons and hydration-safe mounting
+- Created LoginModal with 4 portal tabs (মার্চেন্ট/রাইডার/কাস্টমার/অ্যাডমিন), phone OTP and email login, Bangla validation
+- Redesigned Navbar with top announcement bar, Bangla nav links, ThemeToggle, Login button, mobile Sheet drawer
+- Redesigned HeroSection with Bangla content, live counters polling /api/stats, Bangladesh coverage SVG, floating glass cards
+- Created TrackSection with tracking input, simulated 5-step timeline result, route map visualization
+- Created PortalCards section with 4 smart portal gateway cards (Merchant/Rider/Customer/Admin) with unique colors and features
+- Created ServicesSection with 6 courier service cards (সেম-ডে/নেক্সট ডে/রেগুলার/COD/এসএমই/এন্টারপ্রাইজ) with pricing in ৳
+- Created HowItWorksSection with 4-step timeline (অর্ডার → পিকআপ → ট্র্যাক → ডেলিভারি), horizontal/vertical connection lines
+- Created CoverageSection with Bangladesh SVG map, 8 division list, 6 animated statistics with live API data
+- Created TestimonialsSection with 6 Bangla testimonials, star ratings, gradient avatars
+- Created AppDownloadSection with dark background, phone mockup illustration, download CTAs
+- Redesigned Footer with 4 columns (সার্ভিস/কোম্পানি/সাপোর্ট), social icons, payment methods
+- Removed 9 old unused component files
+- Browser-verified: all 10 sections render with full Bangla content, all interactive elements present
 
 Stage Summary:
-- Complete NagadFast P01 public website with 10 major sections + footer
-- Cream + Orange + Red brand theme with professional enterprise design
-- Bangladesh coverage map, Bengali testimonials, How It Works flow
-- All interactive elements functional (forms, navigation, counters, hover effects)
-- Real API backend with Prisma/SQLite (stats, leads, jobs, products)
-- Responsive across mobile, tablet, and desktop
-- ESLint passes clean, zero console errors
-- Live data: 15.7M+ parcels, 12,480 merchants, 6 job listings, 8 trending products
+- 11 new component files created (theme-toggle, login-modal, navbar, hero, track, portals, services, how-it-works, coverage, testimonials, app-download, footer)
+- Complete Bangla-first redesign with dark/light mode support
+- Smart portal routing via 4 gateway cards
+- Beautiful login modal with phone OTP + email authentication
+- Proper courier website design (tracking, services, coverage, how-it-works)
+- ESLint passes clean
+- Browser verified: all sections render correctly with Bangla text
+- Screenshot saved at /home/z/my-project/screenshot-light.png (231KB)
+---
+Task ID: 3
+Agent: full-stack-developer
+Task: Create HomePage component
+
+Work Log:
+- Created HomePage.tsx assembling all existing home sections
+
+Stage Summary:
+- HomePage component at /home/z/my-project/src/components/nagadfast/pages/HomePage.tsx
+---
+Task ID: 8, 10
+Agent: full-stack-developer
+Task: Create DeveloperPage and CalculatorPage
+
+Work Log:
+- Created DeveloperPage.tsx with API docs, code examples, endpoints
+- Created CalculatorPage.tsx with functional shipping cost calculator
+
+Stage Summary:
+- DeveloperPage at /home/z/my-project/src/components/nagadfast/pages/DeveloperPage.tsx
+- CalculatorPage at /home/z/my-project/src/components/nagadfast/pages/CalculatorPage.tsx
+---
+Task ID: 7, 9
+Agent: full-stack-developer
+Task: Create CareerPage and BlogPage
+
+Work Log:
+- Created CareerPage.tsx with job listings, benefits, company culture
+- Created BlogPage.tsx with blog posts, categories, newsletter
+
+Stage Summary:
+- CareerPage at /home/z/my-project/src/components/nagadfast/pages/CareerPage.tsx
+- BlogPage at /home/z/my-project/src/components/nagadfast/pages/BlogPage.tsx
+---
+Task ID: 12, 12b, 12c
+Agent: full-stack-developer
+Task: Create AboutPage, ContactPage, and CoveragePage
+
+Work Log:
+- Created AboutPage.tsx with company story, timeline milestones, mission/vision/values (3 cards), 6 stat cards, 4-member leadership team, services overview (4 cards), why-choose features (6 items), sister concerns (5 cards), and CTA
+- Created ContactPage.tsx with hero, 4 contact method cards, contact form (name/email/phone/subject/message with Select) posting to /api/contact, office location placeholder with map, 8-item FAQ accordion, 3 support channels, social media links, and CTA
+- Created CoveragePage.tsx with hero and stats bar, interactive Bangladesh SVG map with division-colored dots and animated routes, 8-division accordion with district badges/delivery types/avg time/points, 5 coverage stat cards, and CTA
+- Verified /api/contact endpoint already existed with Zod validation
+- ESLint passes clean, no errors in dev log for new files
+
+Stage Summary:
+- AboutPage at /home/z/my-project/src/components/nagadfast/pages/AboutPage.tsx
+- ContactPage at /home/z/my-project/src/components/nagadfast/pages/ContactPage.tsx
+- CoveragePage at /home/z/my-project/src/components/nagadfast/pages/CoveragePage.tsx
+---
+Task ID: 5, 6
+Agent: full-stack-developer
+Task: Create EnterprisePage and InvestorPage
+
+Work Log:
+- Created EnterprisePage.tsx with enterprise features, industries, case studies
+- Created InvestorPage.tsx with market opportunity, metrics, timeline, sister concerns
+
+Stage Summary:
+- EnterprisePage at /home/z/my-project/src/components/nagadfast/pages/EnterprisePage.tsx
+- InvestorPage at /home/z/my-project/src/components/nagadfast/pages/InvestorPage.tsx
+---
+Task ID: 4, 11
+Agent: full-stack-developer
+Task: Create MerchantPage and PricingPage
+
+Work Log:
+- Created MerchantPage.tsx with hero, features, pricing preview, demo booking form, testimonials
+- Created PricingPage.tsx with detailed pricing tables, zone pricing, COD charges
+
+Stage Summary:
+- MerchantPage at /home/z/my-project/src/components/nagadfast/pages/MerchantPage.tsx
+- PricingPage at /home/z/my-project/src/components/nagadfast/pages/PricingPage.tsx
+---
+Task ID: fix-dev-page
+Agent: full-stack-developer
+Task: Fix DeveloperPage OOM by removing react-syntax-highlighter
+
+Work Log:
+- Replaced all SyntaxHighlighter with simple pre/code blocks
+- Removed heavy dependency imports
+
+Stage Summary:
+- DeveloperPage now uses lightweight pre/code blocks instead of react-syntax-highlighter
