@@ -139,11 +139,20 @@ export default function NagadMartSection() {
               className="group"
             >
               <Card className="overflow-hidden border-[oklch(0.92_0.01_80)] hover:shadow-xl hover:shadow-[oklch(0.68_0.19_50/0.08)] transition-all cursor-pointer">
-                {/* Product Image Placeholder */}
+                {/* Product Image */}
                 <div className="relative aspect-square bg-gradient-to-br from-[oklch(0.96_0.02_70)] to-[oklch(0.92_0.03_60)] flex items-center justify-center overflow-hidden">
-                  <div className="text-5xl sm:text-6xl opacity-30 group-hover:scale-110 transition-transform duration-300">
-                    {product ? (categoryIcons[product.category] ?? '📦') : '📦'}
-                  </div>
+                  {product?.imageUrl && product.imageUrl.startsWith('/products/') ? (
+                    <img
+                      src={product.imageUrl}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="text-5xl sm:text-6xl opacity-30 group-hover:scale-110 transition-transform duration-300">
+                      {product ? (categoryIcons[product.category] ?? '📦') : '📦'}
+                    </div>
+                  )}
                   {/* Discount Badge */}
                   {product?.originalPrice && (
                     <Badge className="absolute top-2 left-2 bg-[oklch(0.55_0.22_25)] text-white text-[10px] px-1.5 py-0.5 font-bold">
