@@ -27,7 +27,7 @@ import {
   Shield,
   Award,
 } from 'lucide-react';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -207,7 +207,7 @@ const sisterConcerns = [
 
 /* ──────────────── component ──────────────── */
 export default function AboutPage() {
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   return (
     <main className="min-h-screen">

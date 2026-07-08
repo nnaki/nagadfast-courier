@@ -22,7 +22,7 @@ import {
   Package,
   Shield,
 } from 'lucide-react';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 
 /* ========== SECTION 2: DELIVERY PRICING TABLE ========== */
 const dhakaPricing = [
@@ -526,7 +526,7 @@ function AdditionalChargesSection() {
 function CTASection() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   return (
     <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">

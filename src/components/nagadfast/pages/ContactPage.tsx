@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   ArrowRight,
 } from 'lucide-react';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -185,7 +185,7 @@ const supportChannels = [
 
 /* ──────────────── component ──────────────── */
 export default function ContactPage() {
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
   const [form, setForm] = useState({
     name: '',
     email: '',

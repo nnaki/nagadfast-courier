@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -253,7 +253,7 @@ const heroCurl = `curl -X POST https://api.nagadfast.com/v1/parcels \\
 
 /* ========== Main Component ========== */
 export default function DeveloperPage() {
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   return (
     <main className="min-h-screen">

@@ -1,0 +1,912 @@
+     1→'use client';
+     2→
+     3→import { useState, useRef } from 'react';
+     4→import { motion, useInView } from 'framer-motion';
+     5→import { Button } from '@/components/ui/button';
+     6→import { Input } from '@/components/ui/input';
+     7→import { Textarea } from '@/components/ui/textarea';
+     8→import { Badge } from '@/components/ui/badge';
+     9→import {
+    10→  Select,
+    11→  SelectContent,
+    12→  SelectItem,
+    13→  SelectTrigger,
+    14→  SelectValue,
+    15→} from '@/components/ui/select';
+    16→import {
+    17→  Truck,
+    18→  Banknote,
+    19→  CreditCard,
+    20→  LayoutDashboard,
+    21→  Radar,
+    22→  Headphones,
+    23→  ArrowRight,
+    24→  Phone,
+    25→  CheckCircle2,
+    26→  UserPlus,
+    27→  PackagePlus,
+    28→  MapPinCheck,
+    29→  CircleCheckBig,
+    30→  Star,
+    31→  Quote,
+    32→  Loader2,
+    33→  Users,
+    34→  Clock,
+    35→} from 'lucide-react';
+    36→import { useNavigation } from '@/lib/store';
+    37→import { toast } from 'sonner';
+    38→
+    39→/* ========== SECTION 1: HERO ========== */
+    40→function HeroSection() {
+    41→  return (
+    42→    <section className="relative min-h-[60vh] hero-gradient overflow-hidden pt-12 sm:pt-20 pb-16">
+    43→      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    44→        <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-[#F26522]/[0.06] blur-3xl" />
+    45→        <div className="absolute -bottom-40 -left-40 w-[400px] h-[400px] rounded-full bg-[#C41E3A]/[0.04] blur-3xl" />
+    46→        <div className="absolute inset-0 route-pattern opacity-20" />
+    47→      </div>
+    48→
+    49→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    50→        <div className="max-w-4xl mx-auto text-center space-y-7">
+    51→          <motion.div
+    52→            initial={{ opacity: 0, y: 20 }}
+    53→            animate={{ opacity: 1, y: 0 }}
+    54→            transition={{ duration: 0.6 }}
+    55→          >
+    56→            <Badge
+    57→              variant="secondary"
+    58→              className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 hover:bg-[#F26522]/15 cursor-default"
+    59→            >
+    60→              🏪 মার্চেন্ট সলিউশন
+    61→            </Badge>
+    62→          </motion.div>
+    63→
+    64→          <motion.h1
+    65→            initial={{ opacity: 0, y: 20 }}
+    66→            animate={{ opacity: 1, y: 0 }}
+    67→            transition={{ duration: 0.6, delay: 0.1 }}
+    68→            className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-tight tracking-tight"
+    69→          >
+    70→            <span className="text-foreground">মার্চেন্টদের জন্য</span>
+    71→            <br />
+    72→            <span className="text-gradient">সম্পূর্ণ কুরিয়ার সমাধান</span>
+    73→          </motion.h1>
+    74→
+    75→          <motion.p
+    76→            initial={{ opacity: 0, y: 20 }}
+    77→            animate={{ opacity: 1, y: 0 }}
+    78→            transition={{ duration: 0.6, delay: 0.2 }}
+    79→            className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
+    80→          >
+    81→            আপনার ই-কমার্স ব্যবসা দ্রুত বৃদ্ধি করুন নাগাদফাস্টের সাথে। দৈনিক আনলিমিটেড পিকআপ,
+    82→            ২৪ ঘন্টায় COD সেটেলমেন্ট এবং ৬৪ জেলায় ডেলিভারি গ্যারান্টি।
+    83→          </motion.p>
+    84→
+    85→          <motion.div
+    86→            initial={{ opacity: 0, y: 20 }}
+    87→            animate={{ opacity: 1, y: 0 }}
+    88→            transition={{ duration: 0.6, delay: 0.3 }}
+    89→            className="flex flex-col sm:flex-row gap-4 justify-center"
+    90→          >
+    91→            <Button
+    92→              size="lg"
+    93→              className="bg-gradient-to-r from-[#F26522] to-[#C41E3A] hover:from-[#E05A1C] hover:to-[#B01832] text-white shadow-xl shadow-[#F26522]/25 hover:shadow-[#F26522]/40 transition-all text-base font-semibold px-8 py-6 rounded-2xl group"
+    94→            >
+    95→              ফ্রি একাউন্ট খুলুন
+    96→              <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+    97→            </Button>
+    98→            <Button
+    99→              variant="outline"
+   100→              size="lg"
+   101→              className="rounded-2xl px-8 py-6 text-base font-semibold border-border hover:bg-muted group"
+   102→            >
+   103→              ডেমো বুকিং করুন
+   104→            </Button>
+   105→          </motion.div>
+   106→
+   107→          {/* Trust Stats */}
+   108→          <motion.div
+   109→            initial={{ opacity: 0, y: 20 }}
+   110→            animate={{ opacity: 1, y: 0 }}
+   111→            transition={{ duration: 0.6, delay: 0.4 }}
+   112→            className="flex flex-wrap justify-center gap-4 sm:gap-6 pt-4"
+   113→          >
+   114→            {[
+   115→              { icon: Users, label: 'মার্চেন্ট', value: '১০,০০০+' },
+   116→              { icon: Clock, label: 'COD সেটেলমেন্ট', value: '২৪hr' },
+   117→              { icon: MapPinCheck, label: 'জেলা কভারেজ', value: '৬৪ জেলা' },
+   118→            ].map((stat) => (
+   119→              <div
+   120→                key={stat.label}
+   121→                className="flex items-center gap-3 px-5 py-3 rounded-xl glass-card shadow-sm"
+   122→              >
+   123→                <stat.icon className="h-5 w-5 text-[#F26522] shrink-0" />
+   124→                <div>
+   125→                  <div className="text-lg font-extrabold text-foreground leading-none">{stat.value}</div>
+   126→                  <div className="text-xs text-muted-foreground mt-0.5">{stat.label}</div>
+   127→                </div>
+   128→              </div>
+   129→            ))}
+   130→          </motion.div>
+   131→        </div>
+   132→      </div>
+   133→    </section>
+   134→  );
+   135→}
+   136→
+   137→/* ========== SECTION 2: KEY FEATURES ========== */
+   138→const features = [
+   139→  {
+   140→    icon: Truck,
+   141→    title: 'আনলিমিটেড পিকআপ',
+   142→    description: 'প্রতিদিন আনলিমিটেড পার্সেল পিকআপ। কোনো সীমাবদ্ধতা নেই, আপনার যত খুশি পার্সেল পাঠান।',
+   143→    gradient: 'from-[#F26522] to-[#D4541A]',
+   144→  },
+   145→  {
+   146→    icon: Banknote,
+   147→    title: 'COD কালেকশন',
+   148→    description: 'মাত্র ১.৫% চার্জে ক্যাশ অন ডেলিভারি সুবিধা। নিরাপদে আপনার অর্থ সংগ্রহ।',
+   149→    gradient: 'from-[#C41E3A] to-[#A01830]',
+   150→  },
+   151→  {
+   152→    icon: CreditCard,
+   153→    title: 'ফাস্ট পেমেন্ট',
+   154→    description: '২৪ ঘন্টার মধ্যে পেমেন্ট সেটেলমেন্ট। বিকাশ, নগদ ও ব্যাংক ট্রান্সফার সুবিধা।',
+   155→    gradient: 'from-amber-500 to-orange-600',
+   156→  },
+   157→  {
+   158→    icon: LayoutDashboard,
+   159→    title: 'অনলাইন ড্যাশবোর্ড',
+   160→    description: 'শক্তিশালী ড্যাশবোর্ডে রিয়েল-টাইম অর্ডার, রিপোর্ট ও অ্যানালিটিক্স দেখুন।',
+   161→    gradient: 'from-emerald-500 to-green-600',
+   162→  },
+   163→  {
+   164→    icon: Radar,
+   165→    title: 'রিয়েল-টাইম ট্র্যাকিং',
+   166→    description: 'প্রতিটি পার্সেলের লাইভ লোকেশন ট্র্যাক করুন। GPS চালিত রিয়েল-টাইম আপডেট।',
+   167→    gradient: 'from-cyan-500 to-cyan-700',
+   168→  },
+   169→  {
+   170→    icon: Headphones,
+   171→    title: '২৪/৭ সাপোর্ট',
+   172→    description: 'দিনরাত ২৪ ঘন্টা কাস্টমার সাপোর্ট। যেকোনো সমস্যায় দ্রুত সমাধান।',
+   173→    gradient: 'from-violet-500 to-purple-600',
+   174→  },
+   175→];
+   176→
+   177→function FeaturesSection() {
+   178→  const ref = useRef(null);
+   179→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   180→
+   181→  return (
+   182→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+   183→      <div className="absolute inset-0 pointer-events-none">
+   184→        <div className="absolute top-1/3 right-0 w-72 h-72 rounded-full bg-primary/5 blur-3xl" />
+   185→        <div className="absolute bottom-1/3 left-0 w-80 h-80 rounded-full bg-[#C41E3A]/5 blur-3xl" />
+   186→      </div>
+   187→
+   188→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   189→        <motion.div
+   190→          initial={{ opacity: 0, y: 20 }}
+   191→          whileInView={{ opacity: 1, y: 0 }}
+   192→          viewport={{ once: true, margin: '-50px' }}
+   193→          transition={{ duration: 0.5 }}
+   194→          className="text-center mb-14 sm:mb-16"
+   195→        >
+   196→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   197→            কেন নাগাদফাস্ট?
+   198→          </p>
+   199→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+   200→            মার্চেন্টদের জন্য <span className="text-gradient">বিশেষ ফিচার</span>
+   201→          </h2>
+   202→          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+   203→            আপনার ব্যবসার প্রতিটি প্রয়োজন মেটাতে ডিজাইন করা সমাধান
+   204→          </p>
+   205→        </motion.div>
+   206→
+   207→        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+   208→          {features.map((feature, i) => (
+   209→            <motion.div
+   210→              key={feature.title}
+   211→              initial={{ opacity: 0, y: 30 }}
+   212→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   213→              transition={{ duration: 0.5, delay: i * 0.08 }}
+   214→              className="group relative bg-card rounded-2xl border border-border p-6 hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
+   215→            >
+   216→              <div
+   217→                className={`h-14 w-14 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+   218→              >
+   219→                <feature.icon className="h-7 w-7 text-white" />
+   220→              </div>
+   221→              <h3 className="text-xl font-bold text-foreground mb-2">{feature.title}</h3>
+   222→              <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+   223→            </motion.div>
+   224→          ))}
+   225→        </div>
+   226→      </div>
+   227→    </section>
+   228→  );
+   229→}
+   230→
+   231→/* ========== SECTION 3: HOW IT WORKS ========== */
+   232→const merchantSteps = [
+   233→  {
+   234→    number: '০১',
+   235→    icon: UserPlus,
+   236→    title: 'রেজিস্ট্রেশন',
+   237→    description: 'ফ্রি একাউন্ট খুলুন এবং আপনার ব্যবসার তথ্য দিন। ৫ মিনিটেই সম্পূর্ণ রেজিস্ট্রেশন।',
+   238→  },
+   239→  {
+   240→    number: '০২',
+   241→    icon: PackagePlus,
+   242→    title: 'পার্সেল তৈরি',
+   243→    description: 'ড্যাশবোর্ড বা API দিয়ে সহজেই পার্সেল অর্ডার তৈরি করুন। বাল্ক আপলোড সুবিধা।',
+   244→  },
+   245→  {
+   246→    number: '০৩',
+   247→    icon: MapPinCheck,
+   248→    title: 'পিকআপ',
+   249→    description: 'আমাদের রাইডার নির্ধারিত সময়ে আপনার ঠিকানায় এসে পার্সেল কালেক্ট করবে।',
+   250→  },
+   251→  {
+   252→    number: '০৪',
+   253→    icon: CircleCheckBig,
+   254→    title: 'ডেলিভারি ও পেমেন্ট',
+   255→    description: 'পার্সেল ডেলিভারির পর ২৪ ঘন্টার মধ্যে পেমেন্ট সেটেলমেন্ট।',
+   256→  },
+   257→];
+   258→
+   259→function HowItWorksSection() {
+   260→  const ref = useRef(null);
+   261→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   262→
+   263→  return (
+   264→    <section ref={ref} className="py-20 sm:py-28 bg-muted/50 relative overflow-hidden">
+   265→      <div className="absolute inset-0 pointer-events-none">
+   266→        <div className="absolute top-1/4 left-0 w-72 h-72 rounded-full bg-primary/5 blur-3xl -translate-y-1/2" />
+   267→        <div className="absolute bottom-1/4 right-0 w-80 h-80 rounded-full bg-[#C41E3A]/5 blur-3xl" />
+   268→      </div>
+   269→
+   270→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   271→        <motion.div
+   272→          initial={{ opacity: 0, y: 20 }}
+   273→          animate={inView ? { opacity: 1, y: 0 } : {}}
+   274→          transition={{ duration: 0.5 }}
+   275→          className="text-center max-w-3xl mx-auto mb-14 sm:mb-20"
+   276→        >
+   277→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   278→            সহজ প্রক্রিয়া
+   279→          </p>
+   280→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground mb-4">
+   281→            মার্চেন্ট হিসেবে <span className="text-gradient">কিভাবে শুরু করবেন?</span>
+   282→          </h2>
+   283→          <p className="text-lg text-muted-foreground">
+   284→            মাত্র ৪টি সহজ ধাপে শুরু করুন নাগাদফাস্টের সাথে
+   285→          </p>
+   286→        </motion.div>
+   287→
+   288→        <div className="relative">
+   289→          {/* Horizontal dashed line - desktop */}
+   290→          <div className="hidden lg:block absolute top-12 left-[15%] right-[15%] h-0.5">
+   291→            <div className="w-full h-full border-t-2 border-dashed border-primary/20" />
+   292→          </div>
+   293→          {/* Vertical dashed line - mobile */}
+   294→          <div className="lg:hidden absolute left-8 top-12 bottom-12 w-0.5">
+   295→            <div className="w-full h-full border-l-2 border-dashed border-primary/20" />
+   296→          </div>
+   297→
+   298→          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 relative">
+   299→            {merchantSteps.map((step, i) => (
+   300→              <motion.div
+   301→                key={step.number}
+   302→                initial={{ opacity: 0, y: 30 }}
+   303→                animate={inView ? { opacity: 1, y: 0 } : {}}
+   304→                transition={{ duration: 0.5, delay: 0.15 + i * 0.12 }}
+   305→                className="relative"
+   306→              >
+   307→                <div className="flex lg:flex-col items-start lg:items-center gap-5 lg:gap-0">
+   308→                  <div className="relative z-10 shrink-0">
+   309→                    <motion.div
+   310→                      whileHover={{ scale: 1.08 }}
+   311→                      className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 text-xl font-extrabold"
+   312→                    >
+   313→                      {step.number}
+   314→                    </motion.div>
+   315→                  </div>
+   316→                  <div className="flex-1 lg:mt-6 rounded-2xl bg-card border p-5 sm:p-6 hover:shadow-lg hover:border-primary/20 transition-all w-full">
+   317→                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 mb-4">
+   318→                      <step.icon className="h-5 w-5 text-primary" />
+   319→                    </div>
+   320→                    <h3 className="text-lg font-bold text-foreground mb-2">{step.title}</h3>
+   321→                    <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+   322→                    {i < merchantSteps.length - 1 && (
+   323→                      <div className="hidden lg:flex absolute -right-3 top-24 text-primary/30">
+   324→                        <ArrowRight className="h-5 w-5" />
+   325→                      </div>
+   326→                    )}
+   327→                  </div>
+   328→                </div>
+   329→              </motion.div>
+   330→            ))}
+   331→          </div>
+   332→        </div>
+   333→      </div>
+   334→    </section>
+   335→  );
+   336→}
+   337→
+   338→/* ========== SECTION 4: MERCHANT PRICING PREVIEW ========== */
+   339→const pricingTiers = [
+   340→  {
+   341→    name: 'স্টার্টার',
+   342→    price: '৳৩৫',
+   343→    unit: '/পার্সেল',
+   344→    volume: '০-৫০০ পার্সেল/মাস',
+   345→    popular: false,
+   346→    gradient: '',
+   347→    features: [
+   348→      'দৈনিক পিকআপ',
+   349→      'COD কালেকশন',
+   350→      'বেসিক ড্যাশবোর্ড',
+   351→      'ইমেইল সাপোর্ট',
+   352→      'মাসিক রিপোর্ট',
+   353→    ],
+   354→  },
+   355→  {
+   356→    name: 'প্রফেশনাল',
+   357→    price: '৳৪৫',
+   358→    unit: '/পার্সেল',
+   359→    volume: '৫০০-২০০০ পার্সেল/মাস',
+   360→    popular: true,
+   361→    gradient: 'from-[#F26522] to-[#C41E3A]',
+   362→    features: [
+   363→      'আনলিমিটেড পিকআপ',
+   364→      'COD কালেকশন',
+   365→      'অ্যাডভান্সড ড্যাশবোর্ড',
+   366→      'প্রায়োরিটি সাপোর্ট',
+   367→      'সাপ্তাহিক রিপোর্ট',
+   368→      'API অ্যাক্সেস',
+   369→      'বাল্ক আপলোড',
+   370→    ],
+   371→  },
+   372→  {
+   373→    name: 'এন্টারপ্রাইজ',
+   374→    price: 'কাস্টম',
+   375→    unit: '',
+   376→    volume: '২০০০+ পার্সেল/মাস',
+   377→    popular: false,
+   378→    gradient: '',
+   379→    features: [
+   380→      'সব প্রফেশনাল ফিচার',
+   381→      'ডেডিকেটেড অ্যাকাউন্ট ম্যানেজার',
+   382→      'কাস্টম ইন্টিগ্রেশন',
+   383→      'SLA গ্যারান্টি',
+   384→      'কাস্টম রিপোর্ট',
+   385→      '২৪/৭ ফোন সাপোর্ট',
+   386→      'ভলিউম ডিসকাউন্ট',
+   387→    ],
+   388→  },
+   389→];
+   390→
+   391→function PricingPreviewSection() {
+   392→  const ref = useRef(null);
+   393→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   394→  const { navigate } = useNavigation();
+   395→
+   396→  return (
+   397→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+   398→      <div className="absolute inset-0 pointer-events-none">
+   399→        <div className="absolute top-0 left-1/3 w-[500px] h-[400px] rounded-full bg-primary/5 blur-3xl" />
+   400→      </div>
+   401→
+   402→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   403→        <motion.div
+   404→          initial={{ opacity: 0, y: 20 }}
+   405→          whileInView={{ opacity: 1, y: 0 }}
+   406→          viewport={{ once: true, margin: '-50px' }}
+   407→          transition={{ duration: 0.5 }}
+   408→          className="text-center mb-14 sm:mb-16"
+   409→        >
+   410→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   411→            প্রাইসিং প্ল্যান
+   412→          </p>
+   413→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+   414→            আপনার ব্যবসার জন্য <span className="text-gradient">সঠিক প্ল্যান</span>
+   415→          </h2>
+   416→          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+   417→            আপনার পার্সেল ভলিউম অনুযায়ী সেরা প্ল্যান বেছে নিন
+   418→          </p>
+   419→        </motion.div>
+   420→
+   421→        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto">
+   422→          {pricingTiers.map((tier, i) => (
+   423→            <motion.div
+   424→              key={tier.name}
+   425→              initial={{ opacity: 0, y: 30 }}
+   426→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   427→              transition={{ duration: 0.5, delay: i * 0.1 }}
+   428→              className={`relative rounded-2xl border p-6 sm:p-8 transition-all hover:shadow-xl ${
+   429→                tier.popular
+   430→                  ? 'bg-foreground text-white border-foreground scale-[1.03] shadow-2xl shadow-primary/20'
+   431→                  : 'bg-card border-border hover:border-primary/20'
+   432→              }`}
+   433→            >
+   434→              {tier.popular && (
+   435→                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+   436→                  <Badge className="bg-gradient-to-r from-[#F26522] to-[#C41E3A] text-white border-0 px-4 py-1 text-xs font-bold shadow-lg">
+   437→                    জনপ্রিয়
+   438→                  </Badge>
+   439→                </div>
+   440→              )}
+   441→
+   442→              <div className={`text-sm font-semibold mb-1 ${tier.popular ? 'text-white/70' : 'text-muted-foreground'}`}>
+   443→                {tier.volume}
+   444→              </div>
+   445→              <h3 className={`text-2xl font-extrabold mb-4 ${tier.popular ? 'text-white' : 'text-foreground'}`}>
+   446→                {tier.name}
+   447→              </h3>
+   448→
+   449→              <div className="flex items-baseline gap-1 mb-6">
+   450→                <span className={`text-4xl font-extrabold ${tier.popular ? 'text-white' : 'text-gradient'}`}>
+   451→                  {tier.price}
+   452→                </span>
+   453→                {tier.unit && (
+   454→                  <span className={`text-sm ${tier.popular ? 'text-white/60' : 'text-muted-foreground'}`}>
+   455→                    {tier.unit}
+   456→                  </span>
+   457→                )}
+   458→              </div>
+   459→
+   460→              <ul className="space-y-3 mb-8">
+   461→                {tier.features.map((feature) => (
+   462→                  <li key={feature} className="flex items-start gap-2.5">
+   463→                    <CheckCircle2 className={`h-5 w-5 shrink-0 mt-0.5 ${tier.popular ? 'text-emerald-400' : 'text-emerald-600 dark:text-emerald-400'}`} />
+   464→                    <span className={`text-sm ${tier.popular ? 'text-white/90' : 'text-foreground'}`}>
+   465→                      {feature}
+   466→                    </span>
+   467→                  </li>
+   468→                ))}
+   469→              </ul>
+   470→
+   471→              <Button
+   472→                className={`w-full rounded-xl font-semibold py-5 transition-all ${
+   473→                  tier.popular
+   474→                    ? 'bg-gradient-to-r from-[#F26522] to-[#C41E3A] hover:from-[#E05A1C] hover:to-[#B01832] text-white shadow-lg shadow-[#F26522]/30'
+   475→                    : 'bg-gradient-to-r from-[#F26522] to-[#C41E3A] hover:from-[#E05A1C] hover:to-[#B01832] text-white'
+   476→                }`}
+   477→              >
+   478→                {tier.name === 'এন্টারপ্রাইজ' ? 'যোগাযোগ করুন' : 'শুরু করুন'}
+   479→                <ArrowRight className="ml-1.5 h-4 w-4" />
+   480→              </Button>
+   481→            </motion.div>
+   482→          ))}
+   483→        </div>
+   484→
+   485→        <motion.div
+   486→          initial={{ opacity: 0, y: 15 }}
+   487→          whileInView={{ opacity: 1, y: 0 }}
+   488→          viewport={{ once: true, margin: '-50px' }}
+   489→          transition={{ duration: 0.5, delay: 0.4 }}
+   490→          className="text-center mt-10"
+   491→        >
+   492→          <button
+   493→            onClick={() => navigate('pricing')}
+   494→            className="text-sm font-semibold text-primary hover:text-[#C41E3A] transition-colors inline-flex items-center gap-1.5"
+   495→          >
+   496→            সব প্ল্যান দেখুন
+   497→            <ArrowRight className="h-3.5 w-3.5" />
+   498→          </button>
+   499→        </motion.div>
+   500→      </div>
+   501→    </section>
+   502→  );
+   503→}
+   504→
+   505→/* ========== SECTION 5: DEMO BOOKING FORM ========== */
+   506→function DemoBookingSection() {
+   507→  const ref = useRef(null);
+   508→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   509→  const [loading, setLoading] = useState(false);
+   510→  const [form, setForm] = useState({
+   511→    name: '',
+   512→    phone: '',
+   513→    businessName: '',
+   514→    volume: '',
+   515→    message: '',
+   516→  });
+   517→
+   518→  const handleSubmit = async (e: React.FormEvent) => {
+   519→    e.preventDefault();
+   520→    if (!form.name || !form.phone || !form.businessName || !form.volume) {
+   521→      toast.error('অনুগ্রহ করে সব প্রয়োজনীয় তথ্য পূরণ করুন');
+   522→      return;
+   523→    }
+   524→    setLoading(true);
+   525→    try {
+   526→      const res = await fetch('/api/leads', {
+   527→        method: 'POST',
+   528→        headers: { 'Content-Type': 'application/json' },
+   529→        body: JSON.stringify({
+   530→          name: form.name,
+   531→          phone: form.phone,
+   532→          businessName: form.businessName,
+   533→          monthlyVolume: form.volume,
+   534→          message: form.message,
+   535→          type: 'merchant_demo',
+   536→        }),
+   537→      });
+   538→      if (res.ok) {
+   539→        toast.success('আপনার ডেমো বুকিং সফলভাবে জমা হয়েছে! আমরা শীঘ্রই যোগাযোগ করব।');
+   540→        setForm({ name: '', phone: '', businessName: '', volume: '', message: '' });
+   541→      } else {
+   542→        toast.error('জমা দিতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+   543→      }
+   544→    } catch {
+   545→      toast.error('নেটওয়ার্ক সমস্যা। অনুগ্রহ করে আবার চেষ্টা করুন।');
+   546→    } finally {
+   547→      setLoading(false);
+   548→    }
+   549→  };
+   550→
+   551→  return (
+   552→    <section ref={ref} className="py-20 sm:py-28 bg-muted/50 relative overflow-hidden">
+   553→      <div className="absolute inset-0 pointer-events-none">
+   554→        <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-primary/5 blur-3xl" />
+   555→      </div>
+   556→
+   557→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   558→        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+   559→          {/* Left Info */}
+   560→          <motion.div
+   561→            initial={{ opacity: 0, y: 20 }}
+   562→            whileInView={{ opacity: 1, y: 0 }}
+   563→            viewport={{ once: true, margin: '-50px' }}
+   564→            transition={{ duration: 0.5 }}
+   565→            className="space-y-6"
+   566→          >
+   567→            <div>
+   568→              <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   569→                ডেমো বুকিং
+   570→              </p>
+   571→              <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-4">
+   572→                ফ্রি ডেমো <span className="text-gradient">বুকিং করুন</span>
+   573→              </h2>
+   574→              <p className="text-lg text-muted-foreground leading-relaxed">
+   575→                আমাদের এক্সপার্ট টিম আপনার ব্যবসার প্রয়োজন অনুযায়ী সেরা সমাধান দেখাবে।
+   576→                ফর্ম পূরণ করুন, আমরা ২৪ ঘন্টার মধ্যে যোগাযোগ করব।
+   577→              </p>
+   578→            </div>
+   579→
+   580→            <div className="space-y-4">
+   581→              {[
+   582→                { text: 'ব্যক্তিগত ডেমো সেশন' },
+   583→                { text: 'আপনার ব্যবসার জন্য কাস্টম প্ল্যান' },
+   584→                { text: 'API ইন্টিগ্রেশন গাইড' },
+   585→                { text: 'কোনো লুকানো চার্জ নেই' },
+   586→              ].map((item) => (
+   587→                <div key={item.text} className="flex items-center gap-3">
+   588→                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+   589→                  <span className="text-sm text-foreground">{item.text}</span>
+   590→                </div>
+   591→              ))}
+   592→            </div>
+   593→
+   594→            <div className="flex items-center gap-3 pt-2">
+   595→              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+   596→                <Phone className="h-5 w-5 text-primary" />
+   597→              </div>
+   598→              <div>
+   599→                <div className="text-xs text-muted-foreground">সরাসরি কল করুন</div>
+   600→                <div className="text-sm font-bold text-foreground">+8801777020475</div>
+   601→              </div>
+   602→            </div>
+   603→          </motion.div>
+   604→
+   605→          {/* Right Form */}
+   606→          <motion.div
+   607→            initial={{ opacity: 0, y: 20 }}
+   608→            whileInView={{ opacity: 1, y: 0 }}
+   609→            viewport={{ once: true, margin: '-50px' }}
+   610→            transition={{ duration: 0.5, delay: 0.15 }}
+   611→          >
+   612→            <form
+   613→              onSubmit={handleSubmit}
+   614→              className="rounded-2xl bg-card border border-border p-6 sm:p-8 shadow-lg space-y-5"
+   615→            >
+   616→              <div>
+   617→                <label className="block text-sm font-semibold text-foreground mb-2">
+   618→                  নাম <span className="text-[#C41E3A]">*</span>
+   619→                </label>
+   620→                <Input
+   621→                  placeholder="আপনার পুরো নাম"
+   622→                  value={form.name}
+   623→                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+   624→                  className="rounded-xl h-11"
+   625→                />
+   626→              </div>
+   627→
+   628→              <div>
+   629→                <label className="block text-sm font-semibold text-foreground mb-2">
+   630→                  ফোন নম্বর <span className="text-[#C41E3A]">*</span>
+   631→                </label>
+   632→                <div className="relative">
+   633→                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium">
+   634→                    +880
+   635→                  </span>
+   636→                  <Input
+   637→                    placeholder="১৭XXXXXXXX"
+   638→                    value={form.phone}
+   639→                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+   640→                    className="rounded-xl h-11 pl-14"
+   641→                  />
+   642→                </div>
+   643→              </div>
+   644→
+   645→              <div>
+   646→                <label className="block text-sm font-semibold text-foreground mb-2">
+   647→                  ব্যবসার নাম <span className="text-[#C41E3A]">*</span>
+   648→                </label>
+   649→                <Input
+   650→                  placeholder="আপনার ব্যবসার নাম"
+   651→                  value={form.businessName}
+   652→                  onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+   653→                  className="rounded-xl h-11"
+   654→                />
+   655→              </div>
+   656→
+   657→              <div>
+   658→                <label className="block text-sm font-semibold text-foreground mb-2">
+   659→                  মাসিক পার্সেল আনুমানিক <span className="text-[#C41E3A]">*</span>
+   660→                </label>
+   661→                <Select
+   662→                  value={form.volume}
+   663→                  onValueChange={(val) => setForm({ ...form, volume: val })}
+   664→                >
+   665→                  <SelectTrigger className="rounded-xl h-11">
+   666→                    <SelectValue placeholder="ভলিউম নির্বাচন করুন" />
+   667→                  </SelectTrigger>
+   668→                  <SelectContent>
+   669→                    <SelectItem value="0-100">১০০ এর কম</SelectItem>
+   670→                    <SelectItem value="100-500">১০০ - ৫০০</SelectItem>
+   671→                    <SelectItem value="500-2000">৫০০ - ২,০০০</SelectItem>
+   672→                    <SelectItem value="2000+">২,০০০+</SelectItem>
+   673→                  </SelectContent>
+   674→                </Select>
+   675→              </div>
+   676→
+   677→              <div>
+   678→                <label className="block text-sm font-semibold text-foreground mb-2">
+   679→                  বার্তা
+   680→                </label>
+   681→                <Textarea
+   682→                  placeholder="আপনার বিশেষ প্রয়োজন বা প্রশ্ন লিখুন..."
+   683→                  value={form.message}
+   684→                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+   685→                  rows={3}
+   686→                  className="rounded-xl resize-none"
+   687→                />
+   688→              </div>
+   689→
+   690→              <Button
+   691→                type="submit"
+   692→                disabled={loading}
+   693→                className="w-full bg-gradient-to-r from-[#F26522] to-[#C41E3A] hover:from-[#E05A1C] hover:to-[#B01832] text-white rounded-xl font-semibold py-5 text-base shadow-lg shadow-[#F26522]/20 transition-all disabled:opacity-70"
+   694→              >
+   695→                {loading ? (
+   696→                  <>
+   697→                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+   698→                    জমা হচ্ছে...
+   699→                  </>
+   700→                ) : (
+   701→                  <>
+   702→                    ডেমো বুকিং করুন
+   703→                    <ArrowRight className="ml-2 h-4 w-4" />
+   704→                  </>
+   705→                )}
+   706→              </Button>
+   707→            </form>
+   708→          </motion.div>
+   709→        </div>
+   710→      </div>
+   711→    </section>
+   712→  );
+   713→}
+   714→
+   715→/* ========== SECTION 6: MERCHANT TESTIMONIALS ========== */
+   716→const merchantTestimonials = [
+   717→  {
+   718→    name: 'রাকিব হাসান',
+   719→    business: 'ফ্যাশনহাব বিডি',
+   720→    role: 'প্রতিষ্ঠাতা',
+   721→    quote: 'নাগাদফাস্টের সাথে কাজ করার পর আমাদের ডেলিভারি স্পিড ৪০% বেড়েছে। অ্যাডভান্সড ড্যাশবোর্ডে সব রিপোর্ট এক জায়গায় পাই।',
+   722→    rating: 5,
+   723→    color: 'from-[#F26522] to-[#D4541A]',
+   724→  },
+   725→  {
+   726→    name: 'ফারহানা আক্তার',
+   727→    business: 'টেকশপ বিডি',
+   728→    role: 'CTO',
+   729→    quote: 'API ইন্টিগ্রেশন অনেক সহজ ছিল। আমাদের অর্ডার ম্যানেজমেন্ট সিস্টেমের সাথে পারফেক্টলি কাজ করে। ২৪ ঘন্টায় COD সেটেলমেন্ট অসাধারণ!',
+   730→    rating: 5,
+   731→    color: 'from-[#C41E3A] to-[#A01830]',
+   732→  },
+   733→  {
+   734→    name: 'মাহমুদুল হক',
+   735→    business: 'বইবাজার.কম',
+   736→    role: 'ম্যানেজিং ডিরেক্টর',
+   737→    quote: '৬৪ জেলায় ডেলিভারি সুবিধা আমাদের জন্য সবচেয়ে বড় সুবিধা। কাস্টমার সন্তুষ্টি অনেক বেড়েছে। রিটার্ন রেটও কমেছে।',
+   738→    rating: 5,
+   739→    color: 'from-amber-500 to-orange-600',
+   740→  },
+   741→];
+   742→
+   743→function TestimonialsSection() {
+   744→  const ref = useRef(null);
+   745→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   746→
+   747→  return (
+   748→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+   749→      <div className="absolute inset-0 pointer-events-none">
+   750→        <div className="absolute top-1/2 left-1/3 w-[500px] h-[400px] rounded-full bg-primary/5 blur-3xl" />
+   751→      </div>
+   752→
+   753→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   754→        <motion.div
+   755→          initial={{ opacity: 0, y: 20 }}
+   756→          whileInView={{ opacity: 1, y: 0 }}
+   757→          viewport={{ once: true, margin: '-50px' }}
+   758→          transition={{ duration: 0.5 }}
+   759→          className="text-center max-w-3xl mx-auto mb-14"
+   760→        >
+   761→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   762→            মার্চেন্টদের মতামত
+   763→          </p>
+   764→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground mb-4">
+   765→            সফল মার্চেন্টরা <span className="text-gradient">কী বলেন</span>
+   766→          </h2>
+   767→          <p className="text-lg text-muted-foreground">
+   768→            নাগাদফাস্টে ব্যবসা বৃদ্ধি করা মার্চেন্টদের অভিজ্ঞতা
+   769→          </p>
+   770→        </motion.div>
+   771→
+   772→        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+   773→          {merchantTestimonials.map((t, i) => (
+   774→            <motion.div
+   775→              key={t.name}
+   776→              initial={{ opacity: 0, y: 25 }}
+   777→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   778→              transition={{ duration: 0.5, delay: 0.15 + i * 0.1 }}
+   779→              className="rounded-2xl bg-card border p-6 hover:shadow-lg hover:border-primary/15 transition-all"
+   780→            >
+   781→              <Quote className="h-8 w-8 text-primary/20 mb-4" />
+   782→              <div className="flex gap-0.5 mb-4">
+   783→                {Array.from({ length: 5 }).map((_, j) => (
+   784→                  <Star
+   785→                    key={j}
+   786→                    className={`h-4 w-4 ${j < t.rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`}
+   787→                  />
+   788→                ))}
+   789→              </div>
+   790→              <p className="text-sm text-foreground leading-relaxed mb-6">&ldquo;{t.quote}&rdquo;</p>
+   791→              <div className="flex items-center gap-3 pt-4 border-t border-border">
+   792→                <div
+   793→                  className={`h-11 w-11 rounded-full bg-gradient-to-br ${t.color} flex items-center justify-center text-white text-sm font-bold shadow-md shrink-0`}
+   794→                >
+   795→                  {t.name.charAt(0)}
+   796→                </div>
+   797→                <div className="min-w-0">
+   798→                  <div className="text-sm font-bold text-foreground truncate">{t.name}</div>
+   799→                  <div className="text-xs text-muted-foreground truncate">
+   800→                    {t.role}, {t.business}
+   801→                  </div>
+   802→                </div>
+   803→              </div>
+   804→            </motion.div>
+   805→          ))}
+   806→        </div>
+   807→      </div>
+   808→    </section>
+   809→  );
+   810→}
+   811→
+   812→/* ========== SECTION 7: FINAL CTA ========== */
+   813→function CTASection() {
+   814→  const ref = useRef(null);
+   815→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   816→
+   817→  return (
+   818→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+   819→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   820→        <motion.div
+   821→          initial={{ opacity: 0, y: 20 }}
+   822→          animate={inView ? { opacity: 1, y: 0 } : {}}
+   823→          transition={{ duration: 0.6 }}
+   824→          className="relative rounded-[2rem] bg-foreground overflow-hidden"
+   825→        >
+   826→          <div className="absolute inset-0 pointer-events-none">
+   827→            <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-[#F26522]/10 blur-3xl -translate-y-1/2 translate-x-1/2" />
+   828→            <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-[#C41E3A]/10 blur-3xl translate-y-1/2 -translate-x-1/2" />
+   829→            <div className="absolute inset-0 route-pattern opacity-5" />
+   830→          </div>
+   831→
+   832→          <div className="relative px-6 sm:px-12 lg:px-20 py-16 sm:py-20 text-center">
+   833→            <motion.div
+   834→              initial={{ opacity: 0, scale: 0.9 }}
+   835→              animate={inView ? { opacity: 1, scale: 1 } : {}}
+   836→              transition={{ duration: 0.4, delay: 0.2 }}
+   837→              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 mb-8"
+   838→            >
+   839→              <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+   840→              <span className="text-sm font-semibold text-white/80">ফ্রি শুরু — কোনো লুকানো চার্জ নেই</span>
+   841→            </motion.div>
+   842→
+   843→            <motion.h2
+   844→              initial={{ opacity: 0, y: 20 }}
+   845→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   846→              transition={{ duration: 0.5, delay: 0.3 }}
+   847→              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6 leading-tight max-w-4xl mx-auto"
+   848→            >
+   849→              আজই নাগাদফাস্ট
+   850→              <br />
+   851→              <span className="bg-gradient-to-r from-[#F26522] to-amber-400 bg-clip-text text-transparent">
+   852→                মার্চেন্ট হন
+   853→              </span>
+   854→            </motion.h2>
+   855→
+   856→            <motion.p
+   857→              initial={{ opacity: 0, y: 15 }}
+   858→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   859→              transition={{ duration: 0.5, delay: 0.4 }}
+   860→              className="text-lg sm:text-xl text-white/50 mb-10 max-w-2xl mx-auto leading-relaxed"
+   861→            >
+   862→              ১০,০০০+ মার্চেন্ট ইতোমধ্যে নাগাদফাস্টে শিপিং করছেন। আপনিও যোগ দিন এবং সুপারস্পিড ডেলিভারি উপভোগ করুন।
+   863→            </motion.p>
+   864→
+   865→            <motion.div
+   866→              initial={{ opacity: 0, y: 15 }}
+   867→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   868→              transition={{ duration: 0.5, delay: 0.5 }}
+   869→              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+   870→            >
+   871→              <Button
+   872→                size="lg"
+   873→                className="bg-gradient-to-r from-[#F26522] to-[#C41E3A] hover:from-[#E05A1C] hover:to-[#B01832] text-white shadow-2xl shadow-[#F26522]/30 hover:shadow-[#F26522]/50 transition-all text-lg font-bold px-10 py-7 rounded-2xl group w-full sm:w-auto"
+   874→              >
+   875→                ফ্রি একাউন্ট খুলুন
+   876→                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+   877→              </Button>
+   878→              <Button
+   879→                variant="outline"
+   880→                size="lg"
+   881→                className="rounded-2xl px-10 py-7 text-lg font-semibold border-white/15 text-white/80 hover:text-white hover:bg-white/5 w-full sm:w-auto"
+   882→              >
+   883→                <Phone className="mr-2 h-5 w-5" />
+   884→                আমাদের কল করুন
+   885→              </Button>
+   886→            </motion.div>
+   887→          </div>
+   888→        </motion.div>
+   889→      </div>
+   890→    </section>
+   891→  );
+   892→}
+   893→
+   894→/* ========== MAIN PAGE ========== */
+   895→export default function MerchantPage() {
+   896→  return (
+   897→    <main>
+   898→      <HeroSection />
+   899→      <div className="section-divider" />
+   900→      <FeaturesSection />
+   901→      <div className="section-divider" />
+   902→      <HowItWorksSection />
+   903→      <div className="section-divider" />
+   904→      <PricingPreviewSection />
+   905→      <div className="section-divider" />
+   906→      <DemoBookingSection />
+   907→      <div className="section-divider" />
+   908→      <TestimonialsSection />
+   909→      <CTASection />
+   910→    </main>
+   911→  );
+   912→}

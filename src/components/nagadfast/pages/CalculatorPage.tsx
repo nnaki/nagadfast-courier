@@ -2,7 +2,7 @@
 
 import { useRef, useState, useMemo } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { formatBDT } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -150,7 +150,7 @@ const quickRefData = [
 
 /* ========== Main Component ========== */
 export default function CalculatorPage() {
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   const [zone, setZone] = useState<DeliveryZone>('dhaka');
   const [service, setService] = useState<ServiceType>('regular');

@@ -40,7 +40,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 
 /* ──────────────── Data ──────────────── */
 
@@ -160,7 +160,7 @@ const caseStudies = [
 /* ──────────────── Component ──────────────── */
 
 export default function EnterprisePage() {
-  const { goBack } = useNavigation();
+  const goBack = useAppStore((s) => s.goBack);
   const heroRef = useRef<HTMLDivElement>(null);
   const featRef = useRef<HTMLDivElement>(null);
   const indRef = useRef<HTMLDivElement>(null);

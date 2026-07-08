@@ -1,0 +1,754 @@
+     1→'use client';
+     2→
+     3→import { useRef, useState } from 'react';
+     4→import { motion, useInView } from 'framer-motion';
+     5→import { useNavigation } from '@/lib/store';
+     6→import { Button } from '@/components/ui/button';
+     7→import { Badge } from '@/components/ui/badge';
+     8→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+     9→import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+    10→import {
+    11→  Table,
+    12→  TableBody,
+    13→  TableCell,
+    14→  TableHead,
+    15→  TableHeader,
+    16→  TableRow,
+    17→} from '@/components/ui/table';
+    18→import {
+    19→  Code2,
+    20→  Terminal,
+    21→  Key,
+    22→  Rocket,
+    23→  ArrowRight,
+    24→  Copy,
+    25→  Check,
+    26→  Shield,
+    27→  Webhook,
+    28→  Zap,
+    29→  Package,
+    30→  Clock,
+    31→  DollarSign,
+    32→  ArrowLeft,
+    33→  BookOpen,
+    34→  Blocks,
+    35→  Cpu,
+    36→} from 'lucide-react';
+    37→import { toast } from 'sonner';
+    38→
+    39→/* ========== Animation Helpers ========== */
+    40→const fadeUp = {
+    41→  hidden: { opacity: 0, y: 24 },
+    42→  visible: (i: number) => ({
+    43→    opacity: 1,
+    44→    y: 0,
+    45→    transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' },
+    46→  }),
+    47→};
+    48→
+    49→function Section({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+    50→  const ref = useRef(null);
+    51→  const inView = useInView(ref, { once: true, margin: '-60px' });
+    52→  return (
+    53→    <motion.section
+    54→      ref={ref}
+    55→      initial="hidden"
+    56→      animate={inView ? 'visible' : 'hidden'}
+    57→      variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }}
+    58→      className={className}
+    59→    >
+    60→      {children}
+    61→    </motion.section>
+    62→  );
+    63→}
+    64→
+    65→function FadeUp({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+    66→  return (
+    67→    <motion.div
+    68→      variants={fadeUp}
+    69→      custom={delay}
+    70→      className={className}
+    71→    >
+    72→      {children}
+    73→    </motion.div>
+    74→  );
+    75→}
+    76→
+    77→/* ========== Code Block with Copy ========== */
+    78→function CodeBlock({ code, language = 'bash', label }: { code: string; language?: string; label?: string }) {
+    79→  const [copied, setCopied] = useState(false);
+    80→  const handleCopy = () => {
+    81→    navigator.clipboard.writeText(code);
+    82→    setCopied(true);
+    83→    toast.success('কোড কপি হয়েছে!');
+    84→    setTimeout(() => setCopied(false), 2000);
+    85→  };
+    86→
+    87→  return (
+    88→    <div className="rounded-xl overflow-hidden border border-border shadow-lg">
+    89→      <div className="flex items-center justify-between px-4 py-2.5 bg-card border-b border-border">
+    90→        <div className="flex items-center gap-2">
+    91→          <div className="flex gap-1.5">
+    92→            <div className="h-2.5 w-2.5 rounded-full bg-red-500" />
+    93→            <div className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+    94→            <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+    95→          </div>
+    96→          {label && <span className="text-xs text-muted-foreground ml-2 font-mono">{label}</span>}
+    97→        </div>
+    98→        <Button
+    99→          variant="ghost"
+   100→          size="sm"
+   101→          onClick={handleCopy}
+   102→          className="h-7 text-xs text-muted-foreground hover:text-foreground"
+   103→        >
+   104→          {copied ? <Check className="h-3.5 w-3.5 mr-1" /> : <Copy className="h-3.5 w-3.5 mr-1" />}
+   105→          {copied ? 'কপি হয়েছে' : 'কপি'}
+   106→        </Button>
+   107→      </div>
+   108→      <pre className="bg-[#282c34] text-[#abb2bf] p-4 sm:p-5 overflow-x-auto text-sm leading-relaxed font-mono m-0">
+   109→        <code>{code}</code>
+   110→      </pre>
+   111→    </div>
+   112→  );
+   113→}
+   114→
+   115→/* ========== Method Badge ========== */
+   116→function MethodBadge({ method }: { method: string }) {
+   117→  const colorMap: Record<string, string> = {
+   118→    GET: 'bg-blue-500',
+   119→    POST: 'bg-emerald-500',
+   120→    PUT: 'bg-orange-500',
+   121→    DELETE: 'bg-red-500',
+   122→  };
+   123→  return (
+   124→    <span className={`text-[10px] font-bold px-2 py-0.5 rounded text-white min-w-[42px] text-center ${colorMap[method] || 'bg-gray-500'}`}>
+   125→      {method}
+   126→    </span>
+   127→  );
+   128→}
+   129→
+   130→/* ========== Auth Code ========== */
+   131→const authCode = `curl -X GET https://api.nagadfast.com/v1/parcels \\
+   132→  -H "Authorization: Bearer YOUR_API_KEY" \\
+   133→  -H "Content-Type: application/json"`;
+   134→
+   135→/* ========== Create Parcel Request ========== */
+   136→const parcelRequest = JSON.stringify(
+   137→  {
+   138→    recipient_name: 'রহিম উদ্দিন',
+   139→    recipient_phone: '+8801712345678',
+   140→    recipient_address: 'House 12, Road 5, Dhanmondi, Dhaka',
+   141→    recipient_city: 'ঢাকা',
+   142→    recipient_zone: 'A',
+   143→    parcel_weight: 0.5,
+   144→    cod_amount: 1500,
+   145→    parcel_type: 'regular',
+   146→    note: 'ফ্র্যাজিল, সাবধানে রাখুন',
+   147→  },
+   148→  null,
+   149→  2
+   150→);
+   151→
+   152→const parcelResponse = JSON.stringify(
+   153→  {
+   154→    success: true,
+   155→    data: {
+   156→      tracking_code: 'NF-2025-XYZ123',
+   157→      status: 'pending_pickup',
+   158→      estimated_delivery: '2025-06-01T18:00:00+06:00',
+   159→      delivery_charge: 50,
+   160→      cod_charge: 22.5,
+   161→      total_charge: 72.5,
+   162→    },
+   163→  },
+   164→  null,
+   165→  2
+   166→);
+   167→
+   168→/* ========== SDK Code Snippets ========== */
+   169→const sdkSnippets: Record<string, string> = {
+   170→  javascript: `const NagadFast = require('@nagadfast/sdk');
+   171→
+   172→const client = new NagadFast({
+   173→  apiKey: process.env.NAGADFAST_API_KEY,
+   174→  environment: 'production'
+   175→});
+   176→
+   177→const parcel = await client.parcels.create({
+   178→  recipient_name: 'রহিম উদ্দিন',
+   179→  recipient_phone: '+8801712345678',
+   180→  recipient_address: 'House 12, Road 5, Dhanmondi, Dhaka',
+   181→  recipient_city: 'ঢাকা',
+   182→  cod_amount: 1500,
+   183→  parcel_type: 'regular'
+   184→});
+   185→
+   186→console.log(parcel.tracking_code);`,
+   187→
+   188→  python: `from nagadfast import NagadFastClient
+   189→
+   190→client = NagadFastClient(
+   191→    api_key="your_api_key",
+   192→    environment="production"
+   193→)
+   194→
+   195→parcel = client.parcels.create(
+   196→    recipient_name="রহিম উদ্দিন",
+   197→    recipient_phone="+8801712345678",
+   198→    recipient_address="House 12, Road 5, Dhanmondi, Dhaka",
+   199→    recipient_city="ঢাকা",
+   200→    cod_amount=1500,
+   201→    parcel_type="regular"
+   202→)
+   203→
+   204→print(parcel.tracking_code)`,
+   205→
+   206→  php: `<?php
+   207→require 'vendor/autoload.php';
+   208→
+   209→use NagadFast\\Client;
+   210→use NagadFast\\Resources\\Parcel;
+   211→
+   212→$client = new Client('your_api_key');
+   213→
+   214→$parcel = $client->parcels->create([
+   215→    'recipient_name' => 'রহিম উদ্দিন',
+   216→    'recipient_phone' => '+8801712345678',
+   217→    'recipient_address' => 'House 12, Road 5, Dhanmondi, Dhaka',
+   218→    'recipient_city' => 'ঢাকা',
+   219→    'cod_amount' => 1500,
+   220→    'parcel_type' => 'regular'
+   221→]);
+   222→
+   223→echo $parcel['tracking_code'];`,
+   224→};
+   225→
+   226→/* ========== API Endpoints ========== */
+   227→const endpoints = [
+   228→  { path: '/v1/parcels', method: 'POST', desc: 'নতুন পার্সেল তৈরি' },
+   229→  { path: '/v1/parcels', method: 'GET', desc: 'পার্সেল লিস্ট' },
+   230→  { path: '/v1/parcels/:id', method: 'GET', desc: 'পার্সেল বিস্তারিত' },
+   231→  { path: '/v1/parcels/:id/tracking', method: 'GET', desc: 'ট্র্যাকিং তথ্য' },
+   232→  { path: '/v1/parcels/:id/cancel', method: 'POST', desc: 'পার্সেল বাতিল' },
+   233→  { path: '/v1/merchants/balance', method: 'GET', desc: 'ব্যালেন্স চেক' },
+   234→  { path: '/v1/merchants/settlements', method: 'GET', desc: 'সেটেলমেন্ট হিস্ট্রি' },
+   235→  { path: '/v1/webhooks', method: 'POST', desc: 'ওয়েবহুক সেটআপ' },
+   236→];
+   237→
+   238→/* ========== Webhook Events ========== */
+   239→const webhookEvents = [
+   240→  { event: 'parcel.created', desc: 'পার্সেল তৈরি হয়েছে', color: 'bg-emerald-500' },
+   241→  { event: 'parcel.picked_up', desc: 'পিকআপ সম্পন্ন', color: 'bg-blue-500' },
+   242→  { event: 'parcel.in_transit', desc: 'ট্রানজিটে', color: 'bg-amber-500' },
+   243→  { event: 'parcel.delivered', desc: 'ডেলিভারি সম্পন্ন', color: 'bg-emerald-600' },
+   244→  { event: 'parcel.returned', desc: 'রিটার্ন হয়েছে', color: 'bg-red-500' },
+   245→  { event: 'payment.settled', desc: 'পেমেন্ট সেটেল হয়েছে', color: 'bg-orange-500' },
+   246→];
+   247→
+   248→/* ========== Hero Curl Preview ========== */
+   249→const heroCurl = `curl -X POST https://api.nagadfast.com/v1/parcels \\
+   250→  -H "Authorization: Bearer nf_live_..." \\
+   251→  -H "Content-Type: application/json" \\
+   252→  -d '{"recipient_name": "রহিম", "cod_amount": 1500}'`;
+   253→
+   254→/* ========== Main Component ========== */
+   255→export default function DeveloperPage() {
+   256→  const { navigate } = useNavigation();
+   257→
+   258→  return (
+   259→    <main className="min-h-screen">
+   260→      {/* ===== SECTION 1: Hero ===== */}
+   261→      <section className="hero-gradient relative overflow-hidden py-16 sm:py-24 lg:py-32">
+   262→        <div className="absolute inset-0 route-pattern pointer-events-none" />
+   263→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   264→          <div className="max-w-4xl mx-auto text-center">
+   265→            <FadeUp>
+   266→              <Badge variant="secondary" className="mb-4 px-4 py-1.5">
+   267→                <Terminal className="mr-1.5 h-3.5 w-3.5" />
+   268→                ডেভেলপার পোর্টাল
+   269→              </Badge>
+   270→            </FadeUp>
+   271→            <FadeUp delay={1}>
+   272→              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-4">
+   273→                <span className="text-gradient">ডেভেলপার API</span> ডকুমেন্টেশন
+   274→              </h1>
+   275→            </FadeUp>
+   276→            <FadeUp delay={2}>
+   277→              <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+   278→                নাগাদফাস্ট API দিয়ে আপনার প্ল্যাটফর্মে কুরিয়ার সুবিধা যোগ করুন
+   279→              </p>
+   280→            </FadeUp>
+   281→            <FadeUp delay={3}>
+   282→              <div className="flex flex-wrap gap-3 justify-center mb-10">
+   283→                <Button
+   284→                  size="lg"
+   285→                  className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
+   286→                  onClick={() => navigate('merchant')}
+   287→                >
+   288→                  <Key className="mr-2 h-4 w-4" />
+   289→                  API কী পান
+   290→                </Button>
+   291→                <Button
+   292→                  variant="outline"
+   293→                  size="lg"
+   294→                  className="px-6"
+   295→                  onClick={() => {
+   296→                    const el = document.getElementById('api-docs');
+   297→                    el?.scrollIntoView({ behavior: 'smooth' });
+   298→                  }}
+   299→                >
+   300→                  <BookOpen className="mr-2 h-4 w-4" />
+   301→                  ডকুমেন্টেশন দেখুন
+   302→                </Button>
+   303→              </div>
+   304→            </FadeUp>
+   305→            <FadeUp delay={4}>
+   306→              <div className="max-w-xl mx-auto">
+   307→                <CodeBlock code={heroCurl} language="bash" label="Terminal" />
+   308→              </div>
+   309→            </FadeUp>
+   310→          </div>
+   311→        </div>
+   312→      </section>
+   313→
+   314→      <div className="section-divider" />
+   315→
+   316→      {/* ===== SECTION 2: Getting Started ===== */}
+   317→      <Section className="py-16 sm:py-24">
+   318→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   319→          <FadeUp className="text-center mb-14">
+   320→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   321→              <span className="text-gradient">শুরু করুন</span> ৩ ধাপে
+   322→            </h2>
+   323→            <p className="text-muted-foreground max-w-xl mx-auto">
+   324→              মাত্র কয়েক মিনিটে আপনার প্ল্যাটফর্মে নাগাদফাস্ট কুরিয়ার সুবিধা যোগ করুন
+   325→            </p>
+   326→          </FadeUp>
+   327→
+   328→          <div className="relative">
+   329→            {/* Connecting line (desktop) */}
+   330→            <div className="hidden md:block absolute top-16 left-[16.67%] right-[16.67%] h-0.5 bg-gradient-to-r from-primary/30 via-primary to-primary/30" />
+   331→
+   332→            <div className="grid md:grid-cols-3 gap-8 md:gap-6">
+   333→              {[
+   334→                {
+   335→                  num: '১',
+   336→                  icon: Key,
+   337→                  title: 'API কী নিন',
+   338→                  desc: 'রেজিস্ট্রেশন করুন এবং ড্যাশবোর্ড থেকে আপনার API কী সংগ্রহ করুন',
+   339→                },
+   340→                {
+   341→                  num: '২',
+   342→                  icon: Code2,
+   343→                  title: 'ইন্টিগ্রেশন',
+   344→                  desc: 'আমাদের REST API বা অফিসিয়াল SDK ব্যবহার করে সহজেই ইন্টিগ্রেট করুন',
+   345→                },
+   346→                {
+   347→                  num: '৩',
+   348→                  icon: Rocket,
+   349→                  title: 'লাইভ যান',
+   350→                  desc: 'স্যান্ডবক্সে পরীক্ষা করুন, তারপর প্রোডাকশনে চালু করুন',
+   351→                },
+   352→              ].map((step, i) => (
+   353→                <FadeUp key={i} delay={i * 2} className="flex flex-col items-center text-center">
+   354→                  <div className="relative z-10 mb-4">
+   355→                    <div className="w-14 h-14 rounded-2xl bg-primary/10 border-2 border-primary/20 flex items-center justify-center mb-3 mx-auto">
+   356→                      <step.icon className="h-6 w-6 text-primary" />
+   357→                    </div>
+   358→                    <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
+   359→                      {step.num}
+   360→                    </span>
+   361→                  </div>
+   362→                  <h3 className="text-lg font-bold mb-2">{step.title}</h3>
+   363→                  <p className="text-sm text-muted-foreground max-w-xs">{step.desc}</p>
+   364→                </FadeUp>
+   365→              ))}
+   366→            </div>
+   367→          </div>
+   368→        </div>
+   369→      </Section>
+   370→
+   371→      <div className="section-divider" />
+   372→
+   373→      {/* ===== SECTION 3: Authentication ===== */}
+   374→      <Section className="py-16 sm:py-24 bg-muted/30" id="api-docs">
+   375→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   376→          <FadeUp className="text-center mb-12">
+   377→            <Badge variant="secondary" className="mb-3">
+   378→              <Shield className="mr-1.5 h-3.5 w-3.5" />
+   379→              অথেনটিকেশন
+   380→            </Badge>
+   381→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   382→              Bearer Token দিয়ে <span className="text-gradient">অথেনটিকেট</span> করুন
+   383→            </h2>
+   384→            <p className="text-muted-foreground max-w-2xl mx-auto">
+   385→              প্রতিটি API রিকোয়েস্টে আপনার API কী হেডারে Bearer token হিসেবে পাঠান
+   386→            </p>
+   387→          </FadeUp>
+   388→
+   389→          <FadeUp delay={1} className="max-w-2xl mx-auto">
+   390→            <CodeBlock code={authCode} language="bash" label="bash" />
+   391→          </FadeUp>
+   392→
+   393→          <FadeUp delay={2}>
+   394→            <div className="mt-6 max-w-2xl mx-auto">
+   395→              <Card className="glass-card">
+   396→                <CardContent className="p-4">
+   397→                  <div className="flex gap-3">
+   398→                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+   399→                      <Shield className="h-4 w-4 text-primary" />
+   400→                    </div>
+   401→                    <div>
+   402→                      <p className="text-sm font-medium mb-1">নিরাপত্তা টিপস</p>
+   403→                      <ul className="text-xs text-muted-foreground space-y-1">
+   404→                        <li>• আপনার API কী কখনো ক্লায়েন্ট-সাইড কোডে ব্যবহার করবেন না</li>
+   405→                        <li>• প্রোডাকশনে সবসময় HTTPS ব্যবহার করুন</li>
+   406→                        <li>• নিয়মিত আপনার API কী রোটেট করুন</li>
+   407→                      </ul>
+   408→                    </div>
+   409→                  </div>
+   410→                </CardContent>
+   411→              </Card>
+   412→            </div>
+   413→          </FadeUp>
+   414→        </div>
+   415→      </Section>
+   416→
+   417→      <div className="section-divider" />
+   418→
+   419→      {/* ===== SECTION 4: API Endpoints Table ===== */}
+   420→      <Section className="py-16 sm:py-24">
+   421→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   422→          <FadeUp className="text-center mb-12">
+   423→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   424→              API <span className="text-gradient">এন্ডপয়েন্টসমূহ</span>
+   425→            </h2>
+   426→            <p className="text-muted-foreground">
+   427→              আমাদের RESTful API দিয়ে সব ধরনের কুরিয়ার অপারেশন পরিচালনা করুন
+   428→            </p>
+   429→          </FadeUp>
+   430→
+   431→          <FadeUp delay={1}>
+   432→            <Card className="glass-card overflow-hidden">
+   433→              <div className="overflow-x-auto">
+   434→                <Table>
+   435→                  <TableHeader>
+   436→                    <TableRow className="hover:bg-transparent">
+   437→                      <TableHead className="font-semibold">এন্ডপয়েন্ট</TableHead>
+   438→                      <TableHead className="font-semibold">মেথড</TableHead>
+   439→                      <TableHead className="font-semibold">বিবরণ</TableHead>
+   440→                    </TableRow>
+   441→                  </TableHeader>
+   442→                  <TableBody>
+   443→                    {endpoints.map((ep, i) => (
+   444→                      <TableRow key={i}>
+   445→                        <TableCell>
+   446→                          <code className="text-sm font-mono bg-muted px-2 py-1 rounded">
+   447→                            {ep.path}
+   448→                          </code>
+   449→                        </TableCell>
+   450→                        <TableCell>
+   451→                          <MethodBadge method={ep.method} />
+   452→                        </TableCell>
+   453→                        <TableCell className="text-muted-foreground">{ep.desc}</TableCell>
+   454→                      </TableRow>
+   455→                    ))}
+   456→                  </TableBody>
+   457→                </Table>
+   458→              </div>
+   459→            </Card>
+   460→          </FadeUp>
+   461→        </div>
+   462→      </Section>
+   463→
+   464→      <div className="section-divider" />
+   465→
+   466→      {/* ===== SECTION 5: Create Parcel API Example ===== */}
+   467→      <Section className="py-16 sm:py-24 bg-muted/30">
+   468→        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+   469→          <FadeUp className="text-center mb-12">
+   470→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   471→              পার্সেল তৈরি — <span className="text-gradient">API উদাহরণ</span>
+   472→            </h2>
+   473→            <p className="text-muted-foreground">
+   474→              একটি পার্সেল তৈরির সম্পূর্ণ রিকোয়েস্ট ও রেসপন্স ফরম্যাট
+   475→            </p>
+   476→          </FadeUp>
+   477→
+   478→          <div className="grid lg:grid-cols-2 gap-6">
+   479→            <FadeUp delay={1}>
+   480→              <div>
+   481→                <p className="text-sm font-semibold mb-3 flex items-center gap-2">
+   482→                  <ArrowRight className="h-4 w-4 text-emerald-500" />
+   483→                  রিকোয়েস্ট
+   484→                </p>
+   485→                <CodeBlock code={parcelRequest} language="json" label="Request" />
+   486→              </div>
+   487→            </FadeUp>
+   488→            <FadeUp delay={2}>
+   489→              <div>
+   490→                <p className="text-sm font-semibold mb-3 flex items-center gap-2">
+   491→                  <ArrowRight className="h-4 w-4 text-primary rotate-180" />
+   492→                  রেসপন্স
+   493→                </p>
+   494→                <CodeBlock code={parcelResponse} language="json" label="Response" />
+   495→              </div>
+   496→            </FadeUp>
+   497→          </div>
+   498→        </div>
+   499→      </Section>
+   500→
+   501→      <div className="section-divider" />
+   502→
+   503→      {/* ===== SECTION 6: SDK Support ===== */}
+   504→      <Section className="py-16 sm:py-24">
+   505→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   506→          <FadeUp className="text-center mb-12">
+   507→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   508→              অফিসিয়াল <span className="text-gradient">SDK</span> সাপোর্ট
+   509→            </h2>
+   510→            <p className="text-muted-foreground">
+   511→              আপনার পছন্দের ভাষায় সহজে ইন্টিগ্রেট করুন
+   512→            </p>
+   513→          </FadeUp>
+   514→
+   515→          <FadeUp delay={1}>
+   516→            <Card className="glass-card overflow-hidden">
+   517→              <Tabs defaultValue="javascript" className="w-full">
+   518→                <TabsList className="w-full bg-muted/50 rounded-none border-b border-border h-auto p-0">
+   519→                  <TabsTrigger
+   520→                    value="javascript"
+   521→                    className="flex-1 rounded-none py-3 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary"
+   522→                  >
+   523→                    <Blocks className="mr-2 h-4 w-4 text-amber-500" />
+   524→                    JavaScript / Node.js
+   525→                  </TabsTrigger>
+   526→                  <TabsTrigger
+   527→                    value="python"
+   528→                    className="flex-1 rounded-none py-3 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary"
+   529→                  >
+   530→                    <Cpu className="mr-2 h-4 w-4 text-blue-500" />
+   531→                    Python
+   532→                  </TabsTrigger>
+   533→                  <TabsTrigger
+   534→                    value="php"
+   535→                    className="flex-1 rounded-none py-3 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary"
+   536→                  >
+   537→                    <Code2 className="mr-2 h-4 w-4 text-indigo-500" />
+   538→                    PHP
+   539→                  </TabsTrigger>
+   540→                </TabsList>
+   541→                <CardContent className="p-0">
+   542→                  <TabsContent value="javascript" className="mt-0">
+   543→                    <CodeBlock code={sdkSnippets.javascript} language="javascript" label="index.js" />
+   544→                  </TabsContent>
+   545→                  <TabsContent value="python" className="mt-0">
+   546→                    <CodeBlock code={sdkSnippets.python} language="python" label="app.py" />
+   547→                  </TabsContent>
+   548→                  <TabsContent value="php" className="mt-0">
+   549→                    <CodeBlock code={sdkSnippets.php} language="php" label="index.php" />
+   550→                  </TabsContent>
+   551→                </CardContent>
+   552→              </Tabs>
+   553→            </Card>
+   554→          </FadeUp>
+   555→        </div>
+   556→      </Section>
+   557→
+   558→      <div className="section-divider" />
+   559→
+   560→      {/* ===== SECTION 7: Webhook Events ===== */}
+   561→      <Section className="py-16 sm:py-24 bg-muted/30">
+   562→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   563→          <FadeUp className="text-center mb-12">
+   564→            <Badge variant="secondary" className="mb-3">
+   565→              <Webhook className="mr-1.5 h-3.5 w-3.5" />
+   566→              ওয়েবহুক
+   567→            </Badge>
+   568→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   569→              ওয়েবহুক <span className="text-gradient">ইভেন্টসমূহ</span>
+   570→            </h2>
+   571→            <p className="text-muted-foreground">
+   572→              রিয়েল-টাইমে পার্সেল ও পেমেন্ট আপডেট পান
+   573→            </p>
+   574→          </FadeUp>
+   575→
+   576→          <FadeUp delay={1}>
+   577→            <Card className="glass-card">
+   578→              <CardContent className="p-4 sm:p-6">
+   579→                <div className="grid sm:grid-cols-2 gap-3">
+   580→                  {webhookEvents.map((item, i) => (
+   581→                    <div
+   582→                      key={i}
+   583→                      className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-colors"
+   584→                    >
+   585→                      <div className={`h-2.5 w-2.5 rounded-full ${item.color} shrink-0`} />
+   586→                      <code className="text-sm font-mono font-medium min-w-[160px]">{item.event}</code>
+   587→                      <span className="text-sm text-muted-foreground truncate">{item.desc}</span>
+   588→                    </div>
+   589→                  ))}
+   590→                </div>
+   591→              </CardContent>
+   592→            </Card>
+   593→          </FadeUp>
+   594→        </div>
+   595→      </Section>
+   596→
+   597→      <div className="section-divider" />
+   598→
+   599→      {/* ===== SECTION 8: Rate Limits & Pricing ===== */}
+   600→      <Section className="py-16 sm:py-24">
+   601→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   602→          <FadeUp className="text-center mb-12">
+   603→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   604→              রেট লিমিট ও <span className="text-gradient">প্রাইসিং</span>
+   605→            </h2>
+   606→            <p className="text-muted-foreground">
+   607→              ডেভেলপারদের জন্য ফ্লেক্সিবল ও সাশ্রয়ী প্ল্যান
+   608→            </p>
+   609→          </FadeUp>
+   610→
+   611→          <div className="grid sm:grid-cols-3 gap-6">
+   612→            <FadeUp delay={1}>
+   613→              <Card className="glass-card h-full">
+   614→                <CardHeader className="pb-3">
+   615→                  <CardTitle className="text-base flex items-center gap-2">
+   616→                    <Zap className="h-5 w-5 text-amber-500" />
+   617→                    ফ্রি প্ল্যান
+   618→                  </CardTitle>
+   619→                </CardHeader>
+   620→                <CardContent className="space-y-3">
+   621→                  <div>
+   622→                    <p className="text-2xl font-bold">১,০০০</p>
+   623→                    <p className="text-xs text-muted-foreground">request/ঘন্টা</p>
+   624→                  </div>
+   625→                  <ul className="text-sm text-muted-foreground space-y-2">
+   626→                    <li className="flex items-start gap-2">
+   627→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   628→                      স্যান্ডবক্স ফ্রি — পরীক্ষার জন্য
+   629→                    </li>
+   630→                    <li className="flex items-start gap-2">
+   631→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   632→                      প্রথম ৫০০ পার্সেল/মাস ফ্রি
+   633→                    </li>
+   634→                    <li className="flex items-start gap-2">
+   635→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   636→                      কমিউনিটি সাপোর্ট
+   637→                    </li>
+   638→                  </ul>
+   639→                </CardContent>
+   640→              </Card>
+   641→            </FadeUp>
+   642→
+   643→            <FadeUp delay={2}>
+   644→              <Card className="glass-card h-full border-primary/30 ring-1 ring-primary/20">
+   645→                <CardHeader className="pb-3">
+   646→                  <div className="flex items-center justify-between">
+   647→                    <CardTitle className="text-base flex items-center gap-2">
+   648→                      <Package className="h-5 w-5 text-primary" />
+   649→                      প্রো প্ল্যান
+   650→                    </CardTitle>
+   651→                    <Badge className="bg-primary text-primary-foreground text-[10px]">জনপ্রিয়</Badge>
+   652→                  </div>
+   653→                </CardHeader>
+   654→                <CardContent className="space-y-3">
+   655→                  <div>
+   656→                    <p className="text-2xl font-bold text-gradient">আনলিমিটেড</p>
+   657→                    <p className="text-xs text-muted-foreground">request/ঘন্টা</p>
+   658→                  </div>
+   659→                  <ul className="text-sm text-muted-foreground space-y-2">
+   660→                    <li className="flex items-start gap-2">
+   661→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   662→                      আনলিমিটেড API রিকোয়েস্ট
+   663→                    </li>
+   664→                    <li className="flex items-start gap-2">
+   665→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   666→                      কাস্টম প্রাইসিং
+   667→                    </li>
+   668→                    <li className="flex items-start gap-2">
+   669→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   670→                      প্রায়োরিটি সাপোর্ট
+   671→                    </li>
+   672→                  </ul>
+   673→                </CardContent>
+   674→              </Card>
+   675→            </FadeUp>
+   676→
+   677→            <FadeUp delay={3}>
+   678→              <Card className="glass-card h-full">
+   679→                <CardHeader className="pb-3">
+   680→                  <CardTitle className="text-base flex items-center gap-2">
+   681→                    <DollarSign className="h-5 w-5 text-emerald-500" />
+   682→                    এন্টারপ্রাইজ
+   683→                  </CardTitle>
+   684→                </CardHeader>
+   685→                <CardContent className="space-y-3">
+   686→                  <div>
+   687→                    <p className="text-2xl font-bold">কাস্টম</p>
+   688→                    <p className="text-xs text-muted-foreground">আলোচনা সাপেক্ষে</p>
+   689→                  </div>
+   690→                  <ul className="text-sm text-muted-foreground space-y-2">
+   691→                    <li className="flex items-start gap-2">
+   692→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   693→                      ডেডিকেটেড সার্ভার
+   694→                    </li>
+   695→                    <li className="flex items-start gap-2">
+   696→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   697→                      SLA গ্যারান্টি
+   698→                    </li>
+   699→                    <li className="flex items-start gap-2">
+   700→                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+   701→                      ২৪/৭ টেকনিক্যাল সাপোর্ট
+   702→                    </li>
+   703→                  </ul>
+   704→                </CardContent>
+   705→              </Card>
+   706→            </FadeUp>
+   707→          </div>
+   708→        </div>
+   709→      </Section>
+   710→
+   711→      <div className="section-divider" />
+   712→
+   713→      {/* ===== SECTION 9: CTA ===== */}
+   714→      <Section className="py-16 sm:py-24">
+   715→        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
+   716→          <FadeUp>
+   717→            <div className="relative rounded-2xl overflow-hidden p-8 sm:p-12 bg-gradient-to-br from-primary/10 via-secondary to-primary/5 border border-primary/20">
+   718→              <div className="absolute inset-0 route-pattern pointer-events-none opacity-50" />
+   719→              <div className="relative">
+   720→                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+   721→                  <Rocket className="h-8 w-8 text-primary" />
+   722→                </div>
+   723→                <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   724→                  ডেভেলপার হিসেবে <span className="text-gradient">শুরু করুন</span>
+   725→                </h2>
+   726→                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+   727→                  আজই রেজিস্ট্রেশন করুন এবং আপনার প্ল্যাটফর্মে নাগাদফাস্ট কুরিয়ার সুবিধা যোগ করুন
+   728→                </p>
+   729→                <div className="flex flex-wrap gap-3 justify-center">
+   730→                  <Button
+   731→                    size="lg"
+   732→                    className="bg-primary hover:bg-primary/90 text-primary-foreground px-8"
+   733→                    onClick={() => navigate('merchant')}
+   734→                  >
+   735→                    রেজিস্ট্রেশন করুন
+   736→                    <ArrowRight className="ml-2 h-4 w-4" />
+   737→                  </Button>
+   738→                  <Button
+   739→                    variant="outline"
+   740→                    size="lg"
+   741→                    onClick={() => navigate('home')}
+   742→                  >
+   743→                    <ArrowLeft className="mr-2 h-4 w-4" />
+   744→                    হোমে ফিরে যান
+   745→                  </Button>
+   746→                </div>
+   747→              </div>
+   748→            </div>
+   749→          </FadeUp>
+   750→        </div>
+   751→      </Section>
+   752→    </main>
+   753→  );
+   754→}

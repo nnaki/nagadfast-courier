@@ -13,7 +13,7 @@ import {
   Zap,
   Clock,
 } from 'lucide-react';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -194,7 +194,7 @@ const coverageStats = [
 
 /* ──────────────── component ──────────────── */
 export default function CoveragePage() {
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   return (
     <main className="min-h-screen">

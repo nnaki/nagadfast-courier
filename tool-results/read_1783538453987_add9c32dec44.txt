@@ -1,0 +1,618 @@
+     1→'use client';
+     2→
+     3→import { useRef, useState, useMemo } from 'react';
+     4→import { motion, useInView } from 'framer-motion';
+     5→import { useNavigation } from '@/lib/store';
+     6→import { formatBDT } from '@/lib/format';
+     7→import { Button } from '@/components/ui/button';
+     8→import { Badge } from '@/components/ui/badge';
+     9→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+    10→import { Label } from '@/components/ui/label';
+    11→import { Input } from '@/components/ui/input';
+    12→import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+    13→import {
+    14→  Select,
+    15→  SelectContent,
+    16→  SelectItem,
+    17→  SelectTrigger,
+    18→  SelectValue,
+    19→} from '@/components/ui/select';
+    20→import {
+    21→  Table,
+    22→  TableBody,
+    23→  TableCell,
+    24→  TableHead,
+    25→  TableHeader,
+    26→  TableRow,
+    27→} from '@/components/ui/table';
+    28→import {
+    29→  Calculator,
+    30→  ArrowRight,
+    31→  Package,
+    32→  MapPin,
+    33→  Clock,
+    34→  DollarSign,
+    35→  ArrowLeft,
+    36→  Truck,
+    37→  Weight,
+    38→  Banknote,
+    39→  CheckCircle2,
+    40→  Zap,
+    41→} from 'lucide-react';
+    42→
+    43→/* ========== Animation Helpers ========== */
+    44→const fadeUp = {
+    45→  hidden: { opacity: 0, y: 24 },
+    46→  visible: (i: number) => ({
+    47→    opacity: 1,
+    48→    y: 0,
+    49→    transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' },
+    50→  }),
+    51→};
+    52→
+    53→function Section({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+    54→  const ref = useRef(null);
+    55→  const inView = useInView(ref, { once: true, margin: '-60px' });
+    56→  return (
+    57→    <motion.section
+    58→      ref={ref}
+    59→      initial="hidden"
+    60→      animate={inView ? 'visible' : 'hidden'}
+    61→      variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }}
+    62→      className={className}
+    63→    >
+    64→      {children}
+    65→    </motion.section>
+    66→  );
+    67→}
+    68→
+    69→function FadeUp({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+    70→  return (
+    71→    <motion.div variants={fadeUp} custom={delay} className={className}>
+    72→      {children}
+    73→    </motion.div>
+    74→  );
+    75→}
+    76→
+    77→/* ========== Pricing Logic ========== */
+    78→type DeliveryZone = 'dhaka' | 'outside';
+    79→type ServiceType = 'same-day' | 'next-day' | 'regular' | 'hub-to-hub';
+    80→
+    81→interface PricingConfig {
+    82→  base: number;
+    83→  extraPerKg: number;
+    84→  time: string;
+    85→  available: boolean;
+    86→}
+    87→
+    88→const PRICING: Record<DeliveryZone, Record<ServiceType, PricingConfig>> = {
+    89→  dhaka: {
+    90→    'same-day': { base: 60, extraPerKg: 15, time: '১২ ঘন্টা', available: true },
+    91→    'next-day': { base: 50, extraPerKg: 12, time: '২৪ ঘন্টা', available: true },
+    92→    regular: { base: 45, extraPerKg: 10, time: '৪৮-৭২ ঘন্টা', available: true },
+    93→    'hub-to-hub': { base: 30, extraPerKg: 8, time: '৪৮-৯৬ ঘন্টা', available: true },
+    94→  },
+    95→  outside: {
+    96→    'same-day': { base: 0, extraPerKg: 0, time: '', available: false },
+    97→    'next-day': { base: 70, extraPerKg: 20, time: '২৪-৪৮ ঘন্টা', available: true },
+    98→    regular: { base: 45, extraPerKg: 15, time: '৪৮-৭২ ঘন্টা', available: true },
+    99→    'hub-to-hub': { base: 35, extraPerKg: 10, time: '৪৮-৯৬ ঘন্টা', available: true },
+   100→  },
+   101→};
+   102→
+   103→function getCODRate(amount: number): { rate: number; percentage: string } {
+   104→  if (amount <= 0) return { rate: 0, percentage: '০%' };
+   105→  if (amount <= 1000) return { rate: 0.015, percentage: '১.৫%' };
+   106→  if (amount <= 5000) return { rate: 0.01, percentage: '১%' };
+   107→  return { rate: 0.0075, percentage: '০.৭৫%' };
+   108→}
+   109→
+   110→function calculateShipping(zone: DeliveryZone, service: ServiceType, weight: number, codAmount: number) {
+   111→  const config = PRICING[zone][service];
+   112→  if (!config.available) return null;
+   113→
+   114→  const extraWeight = Math.max(0, weight - 1);
+   115→  const extraWeightCost = extraWeight * config.extraPerKg;
+   116→  const { rate, percentage } = getCODRate(codAmount);
+   117→  const codCharge = Math.max(0, codAmount > 0 ? Math.max(10, codAmount * rate) : 0);
+   118→  const baseCharge = config.base;
+   119→  const totalCharge = baseCharge + extraWeightCost + codCharge;
+   120→
+   121→  return {
+   122→    baseCharge,
+   123→    extraWeight,
+   124→    extraPerKg: config.extraPerKg,
+   125→    extraWeightCost,
+   126→    codRate: percentage,
+   127→    codCharge,
+   128→    totalCharge,
+   129→    estimatedTime: config.time,
+   130→  };
+   131→}
+   132→
+   133→/* ========== Service Labels ========== */
+   134→const serviceLabels: Record<ServiceType, string> = {
+   135→  'same-day': 'সেম-ডে (১২hr)',
+   136→  'next-day': 'নেক্সট ডে (২৪hr)',
+   137→  regular: 'রেগুলার (৪৮-৭২hr)',
+   138→  'hub-to-hub': 'হাব-টু-হাব',
+   139→};
+   140→
+   141→/* ========== Quick Reference Data ========== */
+   142→const quickRefData = [
+   143→  { zone: 'ঢাকার ভিতরে', service: 'সেম-ডে', base: 60, extra: 15, time: '১২ ঘন্টা' },
+   144→  { zone: 'ঢাকার ভিতরে', service: 'নেক্সট ডে', base: 50, extra: 12, time: '২৪ ঘন্টা' },
+   145→  { zone: 'ঢাকার ভিতরে', service: 'রেগুলার', base: 45, extra: 10, time: '৪৮-৭২ ঘন্টা' },
+   146→  { zone: 'সারাদেশ', service: 'নেক্সট ডে', base: 70, extra: 20, time: '২৪-৪৮ ঘন্টা' },
+   147→  { zone: 'সারাদেশ', service: 'রেগুলার', base: 45, extra: 15, time: '৪৮-৭২ ঘন্টা' },
+   148→  { zone: 'সারাদেশ', service: 'হাব-টু-হাব', base: 35, extra: 10, time: '৪৮-৯৬ ঘন্টা' },
+   149→];
+   150→
+   151→/* ========== Main Component ========== */
+   152→export default function CalculatorPage() {
+   153→  const { navigate } = useNavigation();
+   154→
+   155→  const [zone, setZone] = useState<DeliveryZone>('dhaka');
+   156→  const [service, setService] = useState<ServiceType>('regular');
+   157→  const [weight, setWeight] = useState<string>('1');
+   158→  const [codAmount, setCodAmount] = useState<string>('0');
+   159→  const [showResult, setShowResult] = useState(false);
+   160→
+   161→  const weightNum = parseFloat(weight) || 0;
+   162→  const codNum = parseFloat(codAmount) || 0;
+   163→
+   164→  // Auto-switch service if unavailable for selected zone
+   165→  const availableServices: ServiceType[] = useMemo(() => {
+   166→    return (Object.entries(PRICING[zone]) as [ServiceType, PricingConfig][])
+   167→      .filter(([, v]) => v.available)
+   168→      .map(([k]) => k);
+   169→  }, [zone]);
+   170→
+   171→  const effectiveService = availableServices.includes(service) ? service : availableServices[0] || 'regular';
+   172→
+   173→  const result = useMemo(() => {
+   174→    if (!showResult) return null;
+   175→    return calculateShipping(zone, effectiveService, weightNum, codNum);
+   176→  }, [zone, effectiveService, weightNum, codNum, showResult]);
+   177→
+   178→  const handleCalculate = () => {
+   179→    if (weightNum < 0.1 || weightNum > 50) {
+   180→      return;
+   181→    }
+   182→    setShowResult(true);
+   183→  };
+   184→
+   185→  const handleZoneChange = (val: string) => {
+   186→    setZone(val as DeliveryZone);
+   187→    setShowResult(false);
+   188→  };
+   189→
+   190→  const handleServiceChange = (val: string) => {
+   191→    setService(val as ServiceType);
+   192→    setShowResult(false);
+   193→  };
+   194→
+   195→  const handleRecalculate = () => {
+   196→    setShowResult(false);
+   197→  };
+   198→
+   199→  return (
+   200→    <main className="min-h-screen">
+   201→      {/* ===== SECTION 1: Hero ===== */}
+   202→      <section className="hero-gradient relative overflow-hidden py-16 sm:py-24">
+   203→        <div className="absolute inset-0 route-pattern pointer-events-none" />
+   204→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   205→          <div className="max-w-3xl mx-auto text-center">
+   206→            <FadeUp>
+   207→              <Badge variant="secondary" className="mb-4 px-4 py-1.5">
+   208→                <Calculator className="mr-1.5 h-3.5 w-3.5" />
+   209→                ক্যালকুলেটর
+   210→              </Badge>
+   211→            </FadeUp>
+   212→            <FadeUp delay={1}>
+   213→              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-4">
+   214→                শিপিং <span className="text-gradient">ক্যালকুলেটর</span>
+   215→              </h1>
+   216→            </FadeUp>
+   217→            <FadeUp delay={2}>
+   218→              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
+   219→                আপনার পার্সেলের ডেলিভারি খরচ এখনই হিসাব করুন
+   220→              </p>
+   221→            </FadeUp>
+   222→          </div>
+   223→        </div>
+   224→      </section>
+   225→
+   226→      <div className="section-divider" />
+   227→
+   228→      {/* ===== SECTION 2 & 3: Calculator + Result ===== */}
+   229→      <section className="py-16 sm:py-24">
+   230→        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+   231→          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
+   232→            {/* Calculator Form */}
+   233→            <Section>
+   234→              <FadeUp>
+   235→                <Card className="glass-card sticky top-8">
+   236→                  <CardHeader>
+   237→                    <CardTitle className="text-xl flex items-center gap-2">
+   238→                      <Package className="h-5 w-5 text-primary" />
+   239→                      পার্সেলের তথ্য দিন
+   240→                    </CardTitle>
+   241→                  </CardHeader>
+   242→                  <CardContent className="space-y-6">
+   243→                    {/* Delivery Zone */}
+   244→                    <div className="space-y-3">
+   245→                      <Label className="text-base font-semibold flex items-center gap-2">
+   246→                        <MapPin className="h-4 w-4 text-primary" />
+   247→                        ডেলিভারি টাইপ
+   248→                      </Label>
+   249→                      <RadioGroup value={zone} onValueChange={handleZoneChange} className="grid grid-cols-2 gap-3">
+   250→                        <label
+   251→                          htmlFor="zone-dhaka"
+   252→                          className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+   253→                            zone === 'dhaka'
+   254→                              ? 'border-primary bg-primary/5'
+   255→                              : 'border-border hover:border-primary/40'
+   256→                          }`}
+   257→                        >
+   258→                          <RadioGroupItem value="dhaka" id="zone-dhaka" />
+   259→                          <div>
+   260→                            <p className="text-sm font-semibold">ঢাকার ভিতরে</p>
+   261→                            <p className="text-xs text-muted-foreground">ঢাকা সিটি এরিয়া</p>
+   262→                          </div>
+   263→                        </label>
+   264→                        <label
+   265→                          htmlFor="zone-outside"
+   266→                          className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+   267→                            zone === 'outside'
+   268→                              ? 'border-primary bg-primary/5'
+   269→                              : 'border-border hover:border-primary/40'
+   270→                          }`}
+   271→                        >
+   272→                          <RadioGroupItem value="outside" id="zone-outside" />
+   273→                          <div>
+   274→                            <p className="text-sm font-semibold">ঢাকার বাইরে</p>
+   275→                            <p className="text-xs text-muted-foreground">সারাদেশ</p>
+   276→                          </div>
+   277→                        </label>
+   278→                      </RadioGroup>
+   279→                    </div>
+   280→
+   281→                    {/* Service Select */}
+   282→                    <div className="space-y-2">
+   283→                      <Label className="text-base font-semibold flex items-center gap-2">
+   284→                        <Truck className="h-4 w-4 text-primary" />
+   285→                        সার্ভিস সিলেক্ট
+   286→                      </Label>
+   287→                      <Select value={effectiveService} onValueChange={handleServiceChange}>
+   288→                        <SelectTrigger className="w-full h-12 text-base">
+   289→                          <SelectValue />
+   290→                        </SelectTrigger>
+   291→                        <SelectContent>
+   292→                          {availableServices.map((s) => (
+   293→                            <SelectItem key={s} value={s}>
+   294→                              {serviceLabels[s]}
+   295→                            </SelectItem>
+   296→                          ))}
+   297→                        </SelectContent>
+   298→                      </Select>
+   299→                    </div>
+   300→
+   301→                    {/* Weight Input */}
+   302→                    <div className="space-y-2">
+   303→                      <Label className="text-base font-semibold flex items-center gap-2">
+   304→                        <Weight className="h-4 w-4 text-primary" />
+   305→                        পার্সেলের ওজন
+   306→                      </Label>
+   307→                      <div className="relative">
+   308→                        <Input
+   309→                          type="number"
+   310→                          min={0.1}
+   311→                          max={50}
+   312→                          step={0.1}
+   313→                          value={weight}
+   314→                          onChange={(e) => {
+   315→                            setWeight(e.target.value);
+   316→                            setShowResult(false);
+   317→                          }}
+   318→                          className="h-12 text-base pr-12"
+   319→                          placeholder="1"
+   320→                        />
+   321→                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium">
+   322→                          কেজি
+   323→                        </span>
+   324→                      </div>
+   325→                      {weightNum > 1 && (
+   326→                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+   327→                          <ArrowRight className="h-3 w-3" />
+   328→                          অতিরিক্ত {(weightNum - 1).toFixed(1)} কেজির জন্য অতিরিক্ত চার্জ প্রযোজ্য
+   329→                        </p>
+   330→                      )}
+   331→                    </div>
+   332→
+   333→                    {/* COD Amount Input */}
+   334→                    <div className="space-y-2">
+   335→                      <Label className="text-base font-semibold flex items-center gap-2">
+   336→                        <Banknote className="h-4 w-4 text-primary" />
+   337→                        COD পরিমাণ
+   338→                        <span className="text-xs font-normal text-muted-foreground">(ঐচ্ছিক)</span>
+   339→                      </Label>
+   340→                      <div className="relative">
+   341→                        <Input
+   342→                          type="number"
+   343→                          min={0}
+   344→                          step={1}
+   345→                          value={codAmount}
+   346→                          onChange={(e) => {
+   347→                            setCodAmount(e.target.value);
+   348→                            setShowResult(false);
+   349→                          }}
+   350→                          className="h-12 text-base pr-12"
+   351→                          placeholder="0"
+   352→                        />
+   353→                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium">
+   354→                          ৳
+   355→                        </span>
+   356→                      </div>
+   357→                      {codNum > 0 && (
+   358→                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+   359→                          <ArrowRight className="h-3 w-3" />
+   360→                          COD চার্জ: {getCODRate(codNum).percentage} (সর্বনিম্ন ৳১০)
+   361→                        </p>
+   362→                      )}
+   363→                    </div>
+   364→
+   365→                    {/* Calculate Button */}
+   366→                    <Button
+   367→                      size="lg"
+   368→                      className="w-full h-13 text-lg bg-primary hover:bg-primary/90 text-primary-foreground"
+   369→                      onClick={handleCalculate}
+   370→                      disabled={weightNum < 0.1 || weightNum > 50}
+   371→                    >
+   372→                      <Calculator className="mr-2 h-5 w-5" />
+   373→                      খরচ হিসাব করুন
+   374→                    </Button>
+   375→
+   376→                    {weightNum < 0.1 && weight !== '' && (
+   377→                      <p className="text-xs text-destructive text-center">
+   378→                        ওজন কমপক্ষে ০.১ কেজি হতে হবে
+   379→                      </p>
+   380→                    )}
+   381→                    {weightNum > 50 && (
+   382→                      <p className="text-xs text-destructive text-center">
+   383→                        ওজন সর্বোচ্চ ৫০ কেজি
+   384→                      </p>
+   385→                    )}
+   386→                  </CardContent>
+   387→                </Card>
+   388→              </FadeUp>
+   389→            </Section>
+   390→
+   391→            {/* Result Display */}
+   392→            <Section>
+   393→              <div className="space-y-6">
+   394→                {!showResult ? (
+   395→                  <FadeUp>
+   396→                    <div className="flex flex-col items-center justify-center py-20 text-center">
+   397→                      <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center mb-6">
+   398→                        <Calculator className="h-10 w-10 text-muted-foreground" />
+   399→                      </div>
+   400→                      <h3 className="text-xl font-semibold mb-2">ফলাফল এখানে দেখাবে</h3>
+   401→                      <p className="text-muted-foreground text-sm max-w-xs">
+   402→                        বাম পাশে পার্সেলের তথ্য দিন এবং &quot;খরচ হিসাব করুন&quot; বাটনে ক্লিক করুন
+   403→                      </p>
+   404→                    </div>
+   405→                  </FadeUp>
+   406→                ) : result ? (
+   407→                  <>
+   408→                    {/* Result Card */}
+   409→                    <FadeUp>
+   410→                      <Card className="glass-card border-primary/20 ring-1 ring-primary/10 overflow-hidden">
+   411→                        <div className="bg-gradient-to-r from-primary/10 via-secondary to-primary/5 px-6 py-4 border-b border-border">
+   412→                          <div className="flex items-center justify-between">
+   413→                            <h3 className="text-lg font-bold flex items-center gap-2">
+   414→                              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+   415→                              খরচের বিবরণ
+   416→                            </h3>
+   417→                            <Button
+   418→                              variant="ghost"
+   419→                              size="sm"
+   420→                              onClick={handleRecalculate}
+   421→                              className="text-xs text-muted-foreground"
+   422→                            >
+   423→                              পুনরায় হিসাব করুন
+   424→                            </Button>
+   425→                          </div>
+   426→                        </div>
+   427→                        <CardContent className="p-6 space-y-4">
+   428→                          {/* Line items */}
+   429→                          <div className="space-y-3">
+   430→                            <div className="flex items-center justify-between py-2">
+   431→                              <span className="text-sm text-muted-foreground">বেস চার্জ</span>
+   432→                              <span className="font-semibold">{formatBDT(result.baseCharge)}</span>
+   433→                            </div>
+   434→
+   435→                            {result.extraWeight > 0 && (
+   436→                              <div className="flex items-center justify-between py-2">
+   437→                                <span className="text-sm text-muted-foreground">
+   438→                                  অতিরিক্ত ওজন চার্জ
+   439→                                  <span className="text-xs ml-1">
+   440→                                    ({result.extraWeight.toFixed(1)} kg × {formatBDT(result.extraPerKg)})
+   441→                                  </span>
+   442→                                </span>
+   443→                                <span className="font-semibold">{formatBDT(result.extraWeightCost)}</span>
+   444→                              </div>
+   445→                            )}
+   446→
+   447→                            {codNum > 0 && (
+   448→                              <div className="flex items-center justify-between py-2">
+   449→                                <span className="text-sm text-muted-foreground">
+   450→                                  COD চার্জ
+   451→                                  <span className="text-xs ml-1">
+   452→                                    ({result.codRate} on {formatBDT(codNum)})
+   453→                                  </span>
+   454→                                </span>
+   455→                                <span className="font-semibold">{formatBDT(result.codCharge)}</span>
+   456→                              </div>
+   457→                            )}
+   458→                          </div>
+   459→
+   460→                          {/* Divider */}
+   461→                          <div className="section-divider" />
+   462→
+   463→                          {/* Total */}
+   464→                          <div className="flex items-center justify-between py-2">
+   465→                            <span className="text-lg font-bold">মোট খরচ</span>
+   466→                            <span className="text-2xl font-extrabold text-gradient">
+   467→                              {formatBDT(result.totalCharge)}
+   468→                            </span>
+   469→                          </div>
+   470→
+   471→                          {/* Additional info */}
+   472→                          <div className="grid grid-cols-2 gap-3 pt-2">
+   473→                            <div className="flex items-center gap-2 p-3 rounded-xl bg-muted/50">
+   474→                              <Clock className="h-4 w-4 text-primary shrink-0" />
+   475→                              <div>
+   476→                                <p className="text-[10px] text-muted-foreground uppercase">আনুমানিক ডেলিভারি</p>
+   477→                                <p className="text-sm font-semibold">{result.estimatedTime}</p>
+   478→                              </div>
+   479→                            </div>
+   480→                            <div className="flex items-center gap-2 p-3 rounded-xl bg-muted/50">
+   481→                              <Zap className="h-4 w-4 text-amber-500 shrink-0" />
+   482→                              <div>
+   483→                                <p className="text-[10px] text-muted-foreground uppercase">সেটেলমেন্ট</p>
+   484→                                <p className="text-sm font-semibold">২৪ ঘন্টায়</p>
+   485→                              </div>
+   486→                            </div>
+   487→                          </div>
+   488→                        </CardContent>
+   489→                      </Card>
+   490→                    </FadeUp>
+   491→
+   492→                    {/* Quick info cards */}
+   493→                    <FadeUp delay={2}>
+   494→                      <div className="grid grid-cols-2 gap-3">
+   495→                        <Card className="glass-card">
+   496→                          <CardContent className="p-4 text-center">
+   497→                            <MapPin className="h-5 w-5 text-primary mx-auto mb-2" />
+   498→                            <p className="text-xs text-muted-foreground">জোন</p>
+   499→                            <p className="text-sm font-bold">{zone === 'dhaka' ? 'ঢাকার ভিতরে' : 'সারাদেশ'}</p>
+   500→                          </CardContent>
+   501→                        </Card>
+   502→                        <Card className="glass-card">
+   503→                          <CardContent className="p-4 text-center">
+   504→                            <Truck className="h-5 w-5 text-primary mx-auto mb-2" />
+   505→                            <p className="text-xs text-muted-foreground">সার্ভিস</p>
+   506→                            <p className="text-sm font-bold">{serviceLabels[effectiveService]}</p>
+   507→                          </CardContent>
+   508→                        </Card>
+   509→                      </div>
+   510→                    </FadeUp>
+   511→                  </>
+   512→                ) : null}
+   513→              </div>
+   514→            </Section>
+   515→          </div>
+   516→        </div>
+   517→      </section>
+   518→
+   519→      <div className="section-divider" />
+   520→
+   521→      {/* ===== SECTION 4: Quick Reference Table ===== */}
+   522→      <Section className="py-16 sm:py-24 bg-muted/30">
+   523→        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+   524→          <FadeUp className="text-center mb-12">
+   525→            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   526→              দ্রুত <span className="text-gradient">রেফারেন্স টেবিল</span>
+   527→            </h2>
+   528→            <p className="text-muted-foreground">
+   529→              সব সার্ভিসের বেস প্রাইসিং এক নজরে
+   530→            </p>
+   531→          </FadeUp>
+   532→
+   533→          <FadeUp delay={1}>
+   534→            <Card className="glass-card overflow-hidden">
+   535→              <div className="overflow-x-auto">
+   536→                <Table>
+   537→                  <TableHeader>
+   538→                    <TableRow className="hover:bg-transparent">
+   539→                      <TableHead className="font-semibold">জোন</TableHead>
+   540→                      <TableHead className="font-semibold">সার্ভিস</TableHead>
+   541→                      <TableHead className="font-semibold">বেস চার্জ</TableHead>
+   542→                      <TableHead className="font-semibold">অতিরিক্ত/কেজি</TableHead>
+   543→                      <TableHead className="font-semibold">সময়</TableHead>
+   544→                    </TableRow>
+   545→                  </TableHeader>
+   546→                  <TableBody>
+   547→                    {quickRefData.map((row, i) => (
+   548→                      <TableRow key={i}>
+   549→                        <TableCell className="font-medium">{row.zone}</TableCell>
+   550→                        <TableCell>{row.service}</TableCell>
+   551→                        <TableCell className="font-mono">{formatBDT(row.base)}</TableCell>
+   552→                        <TableCell className="font-mono">{formatBDT(row.extra)}</TableCell>
+   553→                        <TableCell>
+   554→                          <span className="flex items-center gap-1.5">
+   555→                            <Clock className="h-3.5 w-3.5 text-primary" />
+   556→                            {row.time}
+   557→                          </span>
+   558→                        </TableCell>
+   559→                      </TableRow>
+   560→                    ))}
+   561→                  </TableBody>
+   562→                </Table>
+   563→              </div>
+   564→              <CardContent className="px-6 py-3 border-t border-border">
+   565→                <p className="text-xs text-muted-foreground flex items-center gap-1">
+   566→                  <DollarSign className="h-3.5 w-3.5" />
+   567→                  COD চার্জ: ৳০-১,০০০ এ ১.৫% | ৳১,০০০-৫,০০০ এ ১% | ৳৫,০০০+ এ ০.৭৫% (সর্বনিম্ন ৳১০)
+   568→                </p>
+   569→              </CardContent>
+   570→            </Card>
+   571→          </FadeUp>
+   572→        </div>
+   573→      </Section>
+   574→
+   575→      <div className="section-divider" />
+   576→
+   577→      {/* ===== SECTION 5: CTA ===== */}
+   578→      <Section className="py-16 sm:py-24">
+   579→        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
+   580→          <FadeUp>
+   581→            <div className="relative rounded-2xl overflow-hidden p-8 sm:p-12 bg-gradient-to-br from-primary/10 via-secondary to-primary/5 border border-primary/20">
+   582→              <div className="absolute inset-0 route-pattern pointer-events-none opacity-50" />
+   583→              <div className="relative">
+   584→                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+   585→                  <Package className="h-8 w-8 text-primary" />
+   586→                </div>
+   587→                <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+   588→                  সেরা রেটে শিপিং <span className="text-gradient">শুরু করুন</span>
+   589→                </h2>
+   590→                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+   591→                  আজই মার্চেন্ট হিসেবে রেজিস্ট্রেশন করুন এবং সেরা রেটে শিপিং শুরু করুন
+   592→                </p>
+   593→                <div className="flex flex-wrap gap-3 justify-center">
+   594→                  <Button
+   595→                    size="lg"
+   596→                    className="bg-primary hover:bg-primary/90 text-primary-foreground px-8"
+   597→                    onClick={() => navigate('merchant')}
+   598→                  >
+   599→                    রেজিস্ট্রেশন করুন
+   600→                    <ArrowRight className="ml-2 h-4 w-4" />
+   601→                  </Button>
+   602→                  <Button
+   603→                    variant="outline"
+   604→                    size="lg"
+   605→                    onClick={() => navigate('home')}
+   606→                  >
+   607→                    <ArrowLeft className="mr-2 h-4 w-4" />
+   608→                    হোমে ফিরে যান
+   609→                  </Button>
+   610→                </div>
+   611→              </div>
+   612→            </div>
+   613→          </FadeUp>
+   614→        </div>
+   615→      </Section>
+   616→    </main>
+   617→  );
+   618→}

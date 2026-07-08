@@ -14,11 +14,11 @@ import {
   Youtube,
   Twitter,
 } from 'lucide-react';
-import { useNavigation, type PageId } from '@/lib/store';
+import { useAppStore, type PublicPage } from '@/lib/store';
 
 interface FooterLink {
   label: string;
-  pageId?: PageId;
+  pageId?: PublicPage;
   href?: string;
 }
 
@@ -60,7 +60,7 @@ const socialLinks = [
 export default function Footer() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-50px' });
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   const handleLinkClick = (link: FooterLink) => {
     if (link.pageId) navigate(link.pageId);

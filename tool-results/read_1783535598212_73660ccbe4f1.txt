@@ -1,0 +1,696 @@
+     1→'use client';
+     2→
+     3→import { useState, useRef } from 'react';
+     4→import { motion, useInView } from 'framer-motion';
+     5→import { Button } from '@/components/ui/button';
+     6→import { Badge } from '@/components/ui/badge';
+     7→import {
+     8→  Table,
+     9→  TableBody,
+    10→  TableCell,
+    11→  TableHead,
+    12→  TableHeader,
+    13→  TableRow,
+    14→} from '@/components/ui/table';
+    15→import {
+    16→  ArrowRight,
+    17→  Calculator,
+    18→  CheckCircle2,
+    19→  Banknote,
+    20→  Clock,
+    21→  AlertTriangle,
+    22→  Package,
+    23→  Shield,
+    24→} from 'lucide-react';
+    25→import { useNavigation } from '@/lib/store';
+    26→
+    27→/* ========== SECTION 2: DELIVERY PRICING TABLE ========== */
+    28→const dhakaPricing = [
+    29→  { service: 'সেম-ডে (ঢাকা)', time: '১২ ঘন্টা', basePrice: '৳৬০', extraKg: '৳১৫', cod: '১.৫%' },
+    30→  { service: 'নেক্সট ডে (ঢাকা)', time: '২৪ ঘন্টা', basePrice: '৳৫০', extraKg: '৳১২', cod: '১.৫%' },
+    31→  { service: 'নেক্সট ডে (সারাদেশ)', time: '২৪-৪৮ ঘন্টা', basePrice: '৳৭০', extraKg: '৳২০', cod: '১.৫%' },
+    32→  { service: 'রেগুলার (সারাদেশ)', time: '৪৮-৭২ ঘন্টা', basePrice: '৳৪৫', extraKg: '৳১৫', cod: '১.৫%' },
+    33→  { service: 'হাব-টু-হাব', time: '৪৮-৯৬ ঘন্টা', basePrice: '৳৩০', extraKg: '৳১০', cod: '১%' },
+    34→];
+    35→
+    36→const outsidePricing = [
+    37→  { service: 'সেম-ডে (ঢাকা)', time: '১২ ঘন্টা', basePrice: '৳৭০', extraKg: '৳১৮', cod: '১.৫%' },
+    38→  { service: 'নেক্সট ডে (ঢাকা)', time: '২৪ ঘন্টা', basePrice: '৳৬০', extraKg: '৳১৫', cod: '১.৫%' },
+    39→  { service: 'নেক্সট ডে (সারাদেশ)', time: '২৪-৪৮ ঘন্টা', basePrice: '৳৮০', extraKg: '৳২৫', cod: '১.৫%' },
+    40→  { service: 'রেগুলার (সারাদেশ)', time: '৪৮-৭২ ঘন্টা', basePrice: '৳৫৫', extraKg: '৳১৮', cod: '১.৫%' },
+    41→  { service: 'হাব-টু-হাব', time: '৪৮-৯৬ ঘন্টা', basePrice: '৳৩৫', extraKg: '৳১২', cod: '১%' },
+    42→];
+    43→
+    44→function PricingTableSection({ isOutside }: { isOutside: boolean }) {
+    45→  const ref = useRef(null);
+    46→  const inView = useInView(ref, { once: true, margin: '-80px' });
+    47→  const pricingData = isOutside ? outsidePricing : dhakaPricing;
+    48→
+    49→  return (
+    50→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+    51→      <div className="absolute inset-0 pointer-events-none">
+    52→        <div className="absolute top-1/3 right-0 w-72 h-72 rounded-full bg-primary/5 blur-3xl" />
+    53→        <div className="absolute bottom-1/3 left-0 w-80 h-80 rounded-full bg-[#C41E3A]/5 blur-3xl" />
+    54→      </div>
+    55→
+    56→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    57→        <motion.div
+    58→          initial={{ opacity: 0, y: 20 }}
+    59→          whileInView={{ opacity: 1, y: 0 }}
+    60→          viewport={{ once: true, margin: '-50px' }}
+    61→          transition={{ duration: 0.5 }}
+    62→          className="text-center mb-14"
+    63→        >
+    64→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+    65→            ডেলিভারি চার্জ
+    66→          </p>
+    67→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+    68→            সার্ভিস অনুযায়ী <span className="text-gradient">প্রাইসিং</span>
+    69→          </h2>
+    70→          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+    71→            {isOutside ? 'ঢাকার বাইরে থেকে পাঠানোর জন্য প্রাইসিং' : 'ঢাকার ভিতরে পাঠানোর জন্য প্রাইসিং'}
+    72→          </p>
+    73→        </motion.div>
+    74→
+    75→        <motion.div
+    76→          initial={{ opacity: 0, y: 20 }}
+    77→          animate={inView ? { opacity: 1, y: 0 } : {}}
+    78→          transition={{ duration: 0.5, delay: 0.15 }}
+    79→          className="rounded-2xl border border-border bg-card overflow-hidden shadow-lg max-w-5xl mx-auto"
+    80→        >
+    81→          <div className="overflow-x-auto">
+    82→            <Table>
+    83→              <TableHeader>
+    84→                <TableRow className="bg-muted/50 hover:bg-muted/50">
+    85→                  <TableHead className="text-sm font-bold px-4 sm:px-6 py-4">সার্ভিস</TableHead>
+    86→                  <TableHead className="text-sm font-bold px-4 sm:px-6 py-4 text-center">সময়</TableHead>
+    87→                  <TableHead className="text-sm font-bold px-4 sm:px-6 py-4 text-center">ওজন (১ কেজি পর্যন্ত)</TableHead>
+    88→                  <TableHead className="text-sm font-bold px-4 sm:px-6 py-4 text-center">অতিরিক্ত প্রতি কেজি</TableHead>
+    89→                  <TableHead className="text-sm font-bold px-4 sm:px-6 py-4 text-center">COD চার্জ</TableHead>
+    90→                </TableRow>
+    91→              </TableHeader>
+    92→              <TableBody>
+    93→                {pricingData.map((row, i) => (
+    94→                  <TableRow key={row.service} className={i === 0 ? 'bg-primary/5' : ''}>
+    95→                    <TableCell className="px-4 sm:px-6 py-4 font-semibold text-foreground">
+    96→                      <div className="flex items-center gap-2">
+    97→                        {i === 0 && (
+    98→                          <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-[10px] px-2 py-0">
+    99→                            সবচেয়ে দ্রুত
+   100→                          </Badge>
+   101→                        )}
+   102→                        <span>{row.service}</span>
+   103→                      </div>
+   104→                    </TableCell>
+   105→                    <TableCell className="px-4 sm:px-6 py-4 text-center">
+   106→                      <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
+   107→                        <Clock className="h-3.5 w-3.5" />
+   108→                        {row.time}
+   109→                      </div>
+   110→                    </TableCell>
+   111→                    <TableCell className="px-4 sm:px-6 py-4 text-center font-bold text-foreground">
+   112→                      {row.basePrice}
+   113→                    </TableCell>
+   114→                    <TableCell className="px-4 sm:px-6 py-4 text-center text-muted-foreground">
+   115→                      {row.extraKg}
+   116→                    </TableCell>
+   117→                    <TableCell className="px-4 sm:px-6 py-4 text-center">
+   118→                      <Badge variant="secondary" className="text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40">
+   119→                        {row.cod}
+   120→                      </Badge>
+   121→                    </TableCell>
+   122→                  </TableRow>
+   123→                ))}
+   124→              </TableBody>
+   125→            </Table>
+   126→          </div>
+   127→        </motion.div>
+   128→
+   129→        <motion.p
+   130→          initial={{ opacity: 0 }}
+   131→          whileInView={{ opacity: 1 }}
+   132→          viewport={{ once: true, margin: '-50px' }}
+   133→          transition={{ duration: 0.5, delay: 0.3 }}
+   134→          className="text-center text-sm text-muted-foreground mt-4 max-w-5xl mx-auto"
+   135→        >
+   136→          * সকল মূল্য বাংলাদেশি টাকায় (৳) এবং ভ্যাট ব্যতীত। ভলিউমেট্রিক ওজন প্রযোজ্য হতে পারে।
+   137→        </motion.p>
+   138→      </div>
+   139→    </section>
+   140→  );
+   141→}
+   142→
+   143→/* ========== SECTION 3: ZONE-BASED PRICING CARDS ========== */
+   144→const divisions = [
+   145→  {
+   146→    name: 'ঢাকা',
+   147→    zones: [
+   148→      { label: 'জোন A (ঢাকা মেট্রো)', range: '৳৪৫ - ৳৬০' },
+   149→      { label: 'জোন B (বিভাগীয় শহর)', range: '৳৫৫ - ৭০' },
+   150→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৬৫ - ৳৮০' },
+   151→    ],
+   152→    icon: '🏛️',
+   153→  },
+   154→  {
+   155→    name: 'চট্টগ্রাম',
+   156→    zones: [
+   157→      { label: 'জোন A (চট্টগ্রাম সিটি)', range: '৳৫০ - ৳৬৫' },
+   158→      { label: 'জোন B (বিভাগীয় শহর)', range: '৳৬০ - ৳৭৫' },
+   159→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭০ - ৳৮৫' },
+   160→    ],
+   161→    icon: '⛰️',
+   162→  },
+   163→  {
+   164→    name: 'রাজশাহী',
+   165→    zones: [
+   166→      { label: 'জোন A (রাজশাহী সিটি)', range: '৳৫৫ - ৳৭০' },
+   167→      { label: 'জোন B (বিভাগীয় শহর)', range: '৳৬৫ - ৳৮০' },
+   168→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭৫ - ৳৯০' },
+   169→    ],
+   170→    icon: '🫐',
+   171→  },
+   172→  {
+   173→    name: 'খুলনা',
+   174→    zones: [
+   175→      { label: 'জোন A (খুলনা সিটি)', range: '৳৫৫ - ৳৭০' },
+   176→      { label: 'জোন B (বিভাগীয় শহর)', range: '৳৬৫ - ৳৮০' },
+   177→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭৫ - ৯০' },
+   178→    ],
+   179→    icon: '🌿',
+   180→  },
+   181→  {
+   182→    name: 'বরিশাল',
+   183→    zones: [
+   184→      { label: 'জোন A (বরিশাল সিটি)', range: '৳৫৫ - ৳৭০' },
+   185→      { label: 'জোন B (বিভাগীয় শহর)', range: '৬৫ - ৮০' },
+   186→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭৫ - ৳৯০' },
+   187→    ],
+   188→    icon: '🌊',
+   189→  },
+   190→  {
+   191→    name: 'সিলেট',
+   192→    zones: [
+   193→      { label: 'জোন A (সিলেট সিটি)', range: '৳৫৫ - ৳৭০' },
+   194→      { label: 'জোন B (বিভাগীয় শহর)', range: '৳৬৫ - ৳৮০' },
+   195→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭৫ - ৳৯০' },
+   196→    ],
+   197→    icon: '🍃',
+   198→  },
+   199→  {
+   200→    name: 'রংপুর',
+   201→    zones: [
+   202→      { label: 'জোন A (রংপুর সিটি)', range: '৳৫৫ - ৳৭০' },
+   203→      { label: 'জোন B (বিভাগীয় শহর)', range: '৬৫ - ৮০' },
+   204→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭৫ - ৯০' },
+   205→    ],
+   206→    icon: '🌾',
+   207→  },
+   208→  {
+   209→    name: 'ময়মনসিংহ',
+   210→    zones: [
+   211→      { label: 'জোন A (ময়মনসিংহ সিটি)', range: '৳৫০ - ৬৫' },
+   212→      { label: 'জোন B (বিভাগীয় শহর)', range: '৳৬০ - ৭৫' },
+   213→      { label: 'জোন C (উপজেলা/গ্রাম)', range: '৳৭০ - ৮৫' },
+   214→    ],
+   215→    icon: '🌲',
+   216→  },
+   217→];
+   218→
+   219→function ZonePricingSection() {
+   220→  const ref = useRef(null);
+   221→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   222→
+   223→  return (
+   224→    <section ref={ref} className="py-20 sm:py-28 bg-muted/50 relative overflow-hidden">
+   225→      <div className="absolute inset-0 pointer-events-none">
+   226→        <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full bg-primary/5 blur-3xl" />
+   227→        <div className="absolute bottom-1/4 left-0 w-80 h-80 rounded-full bg-[#C41E3A]/5 blur-3xl" />
+   228→      </div>
+   229→
+   230→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   231→        <motion.div
+   232→          initial={{ opacity: 0, y: 20 }}
+   233→          whileInView={{ opacity: 1, y: 0 }}
+   234→          viewport={{ once: true, margin: '-50px' }}
+   235→          transition={{ duration: 0.5 }}
+   236→          className="text-center mb-14 sm:mb-16"
+   237→        >
+   238→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   239→            জোন ভিত্তিক প্রাইসিং
+   240→          </p>
+   241→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+   242→            বিভাগ অনুযায়ী <span className="text-gradient">মূল্য</span>
+   243→          </h2>
+   244→          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+   245→            প্রতিটি বিভাগে ৩টি জোন — মেট্রো, বিভাগীয় শহর ও উপজেলা/গ্রাম
+   246→          </p>
+   247→        </motion.div>
+   248→
+   249→        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+   250→          {divisions.map((div, i) => (
+   251→            <motion.div
+   252→              key={div.name}
+   253→              initial={{ opacity: 0, y: 30 }}
+   254→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   255→              transition={{ duration: 0.5, delay: i * 0.06 }}
+   256→              className="rounded-2xl bg-card border border-border p-5 hover:shadow-lg hover:border-primary/20 transition-all"
+   257→            >
+   258→              <div className="flex items-center gap-3 mb-4">
+   259→                <span className="text-2xl">{div.icon}</span>
+   260→                <h3 className="text-lg font-bold text-foreground">{div.name}</h3>
+   261→              </div>
+   262→              <div className="space-y-3">
+   263→                {div.zones.map((zone) => (
+   264→                  <div
+   265→                    key={zone.label}
+   266→                    className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-muted/50"
+   267→                  >
+   268→                    <span className="text-xs text-muted-foreground leading-tight">{zone.label}</span>
+   269→                    <span className="text-sm font-bold text-foreground whitespace-nowrap ml-2">
+   270→                      {zone.range}
+   271→                    </span>
+   272→                  </div>
+   273→                ))}
+   274→              </div>
+   275→            </motion.div>
+   276→          ))}
+   277→        </div>
+   278→      </div>
+   279→    </section>
+   280→  );
+   281→}
+   282→
+   283→/* ========== SECTION 4: COD CHARGES ========== */
+   284→function CodChargesSection() {
+   285→  const ref = useRef(null);
+   286→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   287→
+   288→  return (
+   289→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+   290→      <div className="absolute inset-0 pointer-events-none">
+   291→        <div className="absolute top-1/2 left-1/4 w-[500px] h-[400px] rounded-full bg-primary/5 blur-3xl" />
+   292→      </div>
+   293→
+   294→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   295→        <motion.div
+   296→          initial={{ opacity: 0, y: 20 }}
+   297→          whileInView={{ opacity: 1, y: 0 }}
+   298→          viewport={{ once: true, margin: '-50px' }}
+   299→          transition={{ duration: 0.5 }}
+   300→          className="text-center mb-14"
+   301→        >
+   302→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   303→            COD চার্জ
+   304→          </p>
+   305→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+   306→            COD কালেকশন ও <span className="text-gradient">সেটেলমেন্ট</span>
+   307→          </h2>
+   308→          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+   309→            স্বচ্ছ COD চার্জ এবং দ্রুত পেমেন্ট সেটেলমেন্ট
+   310→          </p>
+   311→        </motion.div>
+   312→
+   313→        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+   314→          {/* COD Charge Slabs */}
+   315→          <motion.div
+   316→            initial={{ opacity: 0, y: 20 }}
+   317→            animate={inView ? { opacity: 1, y: 0 } : {}}
+   318→            transition={{ duration: 0.5, delay: 0.1 }}
+   319→            className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm"
+   320→          >
+   321→            <div className="flex items-center gap-3 mb-6">
+   322→              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#F26522] to-[#C41E3A] flex items-center justify-center shrink-0">
+   323→                <Banknote className="h-5 w-5 text-white" />
+   324→              </div>
+   325→              <h3 className="text-xl font-bold text-foreground">COD চার্জ স্ল্যাব</h3>
+   326→            </div>
+   327→
+   328→            <div className="space-y-4">
+   329→              {[
+   330→                { range: '৳০ - ৳১,০০০', charge: '১.৫%', highlight: false },
+   331→                { range: '৳১,০০০ - ৳৫,০০০', charge: '১%', highlight: true },
+   332→                { range: '৳৫,০০০+', charge: '০.৭৫%', highlight: false },
+   333→              ].map((slab) => (
+   334→                <div
+   335→                  key={slab.range}
+   336→                  className={`flex items-center justify-between py-3.5 px-4 rounded-xl ${
+   337→                    slab.highlight ? 'bg-primary/10 border border-primary/20' : 'bg-muted/50'
+   338→                  }`}
+   339→                >
+   340→                  <div>
+   341→                    <div className="text-sm font-semibold text-foreground">{slab.range}</div>
+   342→                    <div className="text-xs text-muted-foreground">COD পরিমাণ</div>
+   343→                  </div>
+   344→                  <Badge
+   345→                    variant="secondary"
+   346→                    className={`text-sm font-bold px-3 py-1 ${
+   347→                      slab.highlight
+   348→                        ? 'bg-gradient-to-r from-[#F26522] to-[#C41E3A] text-white border-0'
+   349→                        : 'bg-muted text-foreground'
+   350→                    }`}
+   351→                  >
+   352→                    {slab.charge}
+   353→                  </Badge>
+   354→                </div>
+   355→              ))}
+   356→
+   357→              <div className="pt-3 border-t border-border">
+   358→                <div className="text-sm text-muted-foreground">
+   359→                  <span className="font-semibold text-foreground">ন্যূনতম সেটেলমেন্ট:</span> ৳৫০০
+   360→                </div>
+   361→              </div>
+   362→            </div>
+   363→          </motion.div>
+   364→
+   365→          {/* Settlement Methods */}
+   366→          <motion.div
+   367→            initial={{ opacity: 0, y: 20 }}
+   368→            animate={inView ? { opacity: 1, y: 0 } : {}}
+   369→            transition={{ duration: 0.5, delay: 0.2 }}
+   370→            className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm"
+   371→          >
+   372→            <div className="flex items-center gap-3 mb-6">
+   373→              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center shrink-0">
+   374→                <Shield className="h-5 w-5 text-white" />
+   375→              </div>
+   376→              <h3 className="text-xl font-bold text-foreground">সেটেলমেন্ট পদ্ধতি</h3>
+   377→            </div>
+   378→
+   379→            <div className="space-y-4">
+   380→              {[
+   381→                { method: 'বিকাশ', time: '২৪ ঘন্টা', icon: '💰', desc: 'মোবাইল ব্যাংকিং', highlight: true },
+   382→                { method: 'নগদ', time: '২৪ ঘন্টা', icon: '💳', desc: 'মোবাইল ব্যাংকিং', highlight: false },
+   383→                { method: 'ব্যাংক ট্রান্সফার', time: '২৪-৪৮ ঘন্টা', icon: '🏦', desc: 'সরাসরি ব্যাংকে', highlight: false },
+   384→              ].map((item) => (
+   385→                <div
+   386→                  key={item.method}
+   387→                  className={`flex items-center gap-4 py-3.5 px-4 rounded-xl transition-all ${
+   388→                    item.highlight ? 'bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800' : 'bg-muted/50'
+   389→                  }`}
+   390→                >
+   391→                  <span className="text-2xl">{item.icon}</span>
+   392→                  <div className="flex-1 min-w-0">
+   393→                    <div className="text-sm font-bold text-foreground">{item.method}</div>
+   394→                    <div className="text-xs text-muted-foreground">{item.desc}</div>
+   395→                  </div>
+   396→                  <div className="text-right shrink-0">
+   397→                    <div className="text-sm font-bold text-primary">{item.time}</div>
+   398→                    <div className="text-[10px] text-muted-foreground">সেটেলমেন্ট</div>
+   399→                  </div>
+   400→                </div>
+   401→              ))}
+   402→
+   403→              <div className="pt-3 border-t border-border">
+   404→                <div className="flex items-center gap-2">
+   405→                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+   406→                  <span className="text-sm text-muted-foreground">
+   407→                    অটো-সেটেলমেন্ট সুবিধা — ন্যূনতম ৳৫০০ হলে স্বয়ংক্রিয় পেমেন্ট
+   408→                  </span>
+   409→                </div>
+   410→              </div>
+   411→            </div>
+   412→          </motion.div>
+   413→        </div>
+   414→      </div>
+   415→    </section>
+   416→  );
+   417→}
+   418→
+   419→/* ========== SECTION 5: ADDITIONAL CHARGES ========== */
+   420→function AdditionalChargesSection() {
+   421→  const ref = useRef(null);
+   422→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   423→
+   424→  return (
+   425→    <section ref={ref} className="py-20 sm:py-28 bg-muted/50 relative overflow-hidden">
+   426→      <div className="absolute inset-0 pointer-events-none">
+   427→        <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-[#C41E3A]/5 blur-3xl" />
+   428→      </div>
+   429→
+   430→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   431→        <motion.div
+   432→          initial={{ opacity: 0, y: 20 }}
+   433→          whileInView={{ opacity: 1, y: 0 }}
+   434→          viewport={{ once: true, margin: '-50px' }}
+   435→          transition={{ duration: 0.5 }}
+   436→          className="text-center mb-14"
+   437→        >
+   438→          <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
+   439→            অতিরিক্ত চার্জ
+   440→          </p>
+   441→          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+   442→            অন্যান্য <span className="text-gradient">চার্জ ও শর্তাবলী</span>
+   443→          </h2>
+   444→          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+   445→            স্বচ্ছতার জন্য সকল অতিরিক্ত চার্জ এখানে
+   446→          </p>
+   447→        </motion.div>
+   448→
+   449→        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
+   450→          {[
+   451→            {
+   452→              icon: Package,
+   453→              title: 'রিটার্ন চার্জ',
+   454→              price: '৳৩০/পার্সেল',
+   455→              description: 'ডেলিভারি ব্যর্থ হলে বা কাস্টমার রিটার্ন করলে প্রযোজ্য',
+   456→              color: 'from-[#C41E3A] to-[#A01830]',
+   457→            },
+   458→            {
+   459→              icon: Package,
+   460→              title: 'ওজন অতিরিক্ত',
+   461→              price: '৳১৫-২০/কেজি',
+   462→              description: '১ কেজির বেশি ওজনের জন্য অতিরিক্ত প্রতি কেজি চার্জ',
+   463→              color: 'from-amber-500 to-orange-600',
+   464→            },
+   465→            {
+   466→              icon: AlertTriangle,
+   467→              title: 'বিশেষ হ্যান্ডলিং',
+   468→              price: '৳৫০+',
+   469→              description: 'ভঙ্গুর বা বিশেষ যত্ন প্রয়োজন এমন পণ্যের জন্য',
+   470→              color: 'from-violet-500 to-purple-600',
+   471→            },
+   472→            {
+   473→              icon: Calculator,
+   474→              title: 'ভলিউমেট্রিক ওজন',
+   475→              price: 'ফর্মুলা ভিত্তিক',
+   476→              description: 'L × W × H ÷ 5000 = ভলিউমেট্রিক ওজন (কেজি)। প্রকৃত ও ভলিউমেট্রিকের মধ্যে বেশিটি প্রযোজ্য',
+   477→              color: 'from-cyan-500 to-cyan-700',
+   478→            },
+   479→          ].map((charge, i) => (
+   480→            <motion.div
+   481→              key={charge.title}
+   482→              initial={{ opacity: 0, y: 25 }}
+   483→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   484→              transition={{ duration: 0.5, delay: i * 0.08 }}
+   485→              className="rounded-2xl bg-card border border-border p-5 hover:shadow-lg hover:border-primary/20 transition-all"
+   486→            >
+   487→              <div
+   488→                className={`h-11 w-11 rounded-xl bg-gradient-to-br ${charge.color} flex items-center justify-center mb-4 shadow-md`}
+   489→              >
+   490→                <charge.icon className="h-5 w-5 text-white" />
+   491→              </div>
+   492→              <h3 className="text-base font-bold text-foreground mb-1">{charge.title}</h3>
+   493→              <div className="text-lg font-extrabold text-gradient mb-2">{charge.price}</div>
+   494→              <p className="text-xs text-muted-foreground leading-relaxed">{charge.description}</p>
+   495→            </motion.div>
+   496→          ))}
+   497→        </div>
+   498→
+   499→        {/* Volumetric formula callout */}
+   500→        <motion.div
+   501→          initial={{ opacity: 0, y: 15 }}
+   502→          whileInView={{ opacity: 1, y: 0 }}
+   503→          viewport={{ once: true, margin: '-50px' }}
+   504→          transition={{ duration: 0.5, delay: 0.4 }}
+   505→          className="mt-10 max-w-5xl mx-auto"
+   506→        >
+   507→          <div className="flex items-start gap-4 rounded-2xl bg-card border border-border p-5 sm:p-6 shadow-sm">
+   508→            <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
+   509→              <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+   510→            </div>
+   511→            <div>
+   512→              <h4 className="text-sm font-bold text-foreground mb-1">ভলিউমেট্রিক ওজন ক্যালকুলেশন</h4>
+   513→              <p className="text-sm text-muted-foreground leading-relaxed">
+   514→                আপনার পার্সেলের প্রকৃত ওজন এবং ভলিউমেট্রিক ওজনের মধ্যে যেটি বেশি হবে সেটি দিয়ে চার্জ হিসাব করা হবে।
+   515→                উদাহরণস্বরূপ: একটি ৩০×২০×১০ সেমি আকারের পার্সেলের ভলিউমেট্রিক ওজন = (৩০×২০×১০) ÷ ৫০০০ = ১.২ কেজি।
+   516→              </p>
+   517→            </div>
+   518→          </div>
+   519→        </motion.div>
+   520→      </div>
+   521→    </section>
+   522→  );
+   523→}
+   524→
+   525→/* ========== SECTION 6: CTA ========== */
+   526→function CTASection() {
+   527→  const ref = useRef(null);
+   528→  const inView = useInView(ref, { once: true, margin: '-80px' });
+   529→  const { navigate } = useNavigation();
+   530→
+   531→  return (
+   532→    <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">
+   533→      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   534→        <motion.div
+   535→          initial={{ opacity: 0, y: 20 }}
+   536→          animate={inView ? { opacity: 1, y: 0 } : {}}
+   537→          transition={{ duration: 0.6 }}
+   538→          className="relative rounded-[2rem] bg-foreground overflow-hidden"
+   539→        >
+   540→          <div className="absolute inset-0 pointer-events-none">
+   541→            <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-[#F26522]/10 blur-3xl -translate-y-1/2 translate-x-1/2" />
+   542→            <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-[#C41E3A]/10 blur-3xl translate-y-1/2 -translate-x-1/2" />
+   543→            <div className="absolute inset-0 route-pattern opacity-5" />
+   544→          </div>
+   545→
+   546→          <div className="relative px-6 sm:px-12 lg:px-20 py-16 sm:py-20 text-center">
+   547→            <motion.h2
+   548→              initial={{ opacity: 0, y: 20 }}
+   549→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   550→              transition={{ duration: 0.5, delay: 0.2 }}
+   551→              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6 leading-tight max-w-4xl mx-auto"
+   552→            >
+   553→              আপনার শিপিং খরচ
+   554→              <br />
+   555→              <span className="bg-gradient-to-r from-[#F26522] to-amber-400 bg-clip-text text-transparent">
+   556→                এখনই হিসাব করুন
+   557→              </span>
+   558→            </motion.h2>
+   559→
+   560→            <motion.p
+   561→              initial={{ opacity: 0, y: 15 }}
+   562→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   563→              transition={{ duration: 0.5, delay: 0.3 }}
+   564→              className="text-lg sm:text-xl text-white/50 mb-10 max-w-2xl mx-auto leading-relaxed"
+   565→            >
+   566→              আমাদের ফ্রি শিপিং ক্যালকুলেটর দিয়ে আপনার পার্সেলের সঠিক খরচ জানুন।
+   567→              কোনো লুকানো চার্জ নেই।
+   568→            </motion.p>
+   569→
+   570→            <motion.div
+   571→              initial={{ opacity: 0, y: 15 }}
+   572→              animate={inView ? { opacity: 1, y: 0 } : {}}
+   573→              transition={{ duration: 0.5, delay: 0.4 }}
+   574→              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+   575→            >
+   576→              <Button
+   577→                size="lg"
+   578→                onClick={() => navigate('calculator')}
+   579→                className="bg-gradient-to-r from-[#F26522] to-[#C41E3A] hover:from-[#E05A1C] hover:to-[#B01832] text-white shadow-2xl shadow-[#F26522]/30 hover:shadow-[#F26522]/50 transition-all text-lg font-bold px-10 py-7 rounded-2xl group w-full sm:w-auto"
+   580→              >
+   581→                <Calculator className="mr-2 h-5 w-5" />
+   582→                শিপিং খরচ হিসাব করুন
+   583→                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+   584→              </Button>
+   585→              <Button
+   586→                variant="outline"
+   587→                size="lg"
+   588→                onClick={() => navigate('merchant')}
+   589→                className="rounded-2xl px-10 py-7 text-lg font-semibold border-white/15 text-white/80 hover:text-white hover:bg-white/5 w-full sm:w-auto"
+   590→              >
+   591→                মার্চেন্ট হিসেবে শুরু করুন
+   592→              </Button>
+   593→            </motion.div>
+   594→          </div>
+   595→        </motion.div>
+   596→      </div>
+   597→    </section>
+   598→  );
+   599→}
+   600→
+   601→/* ========== MAIN PAGE ========== */
+   602→export default function PricingPage() {
+   603→  const [isOutside, setIsOutside] = useState(false);
+   604→
+   605→  return (
+   606→    <main>
+   607→      {/* Hero with toggle */}
+   608→      <section className="relative hero-gradient overflow-hidden pt-12 sm:pt-20 pb-16">
+   609→        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+   610→          <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-[#F26522]/[0.06] blur-3xl" />
+   611→          <div className="absolute -bottom-40 -left-40 w-[400px] h-[400px] rounded-full bg-[#C41E3A]/[0.04] blur-3xl" />
+   612→          <div className="absolute inset-0 route-pattern opacity-20" />
+   613→        </div>
+   614→
+   615→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   616→          <div className="max-w-4xl mx-auto text-center space-y-7">
+   617→            <motion.div
+   618→              initial={{ opacity: 0, y: 20 }}
+   619→              animate={{ opacity: 1, y: 0 }}
+   620→              transition={{ duration: 0.6 }}
+   621→            >
+   622→              <Badge
+   623→                variant="secondary"
+   624→                className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 hover:bg-[#F26522]/15 cursor-default"
+   625→              >
+   626→                💰 স্বচ্ছ প্রাইসিং
+   627→              </Badge>
+   628→            </motion.div>
+   629→
+   630→            <motion.h1
+   631→              initial={{ opacity: 0, y: 20 }}
+   632→              animate={{ opacity: 1, y: 0 }}
+   633→              transition={{ duration: 0.6, delay: 0.1 }}
+   634→              className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-tight tracking-tight"
+   635→            >
+   636→              <span className="text-foreground">স্বচ্ছ ও সাশ্রয়ী</span>
+   637→              <br />
+   638→              <span className="text-gradient">প্রাইসিং</span>
+   639→            </motion.h1>
+   640→
+   641→            <motion.p
+   642→              initial={{ opacity: 0, y: 20 }}
+   643→              animate={{ opacity: 1, y: 0 }}
+   644→              transition={{ duration: 0.6, delay: 0.2 }}
+   645→              className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
+   646→            >
+   647→              কোনো লুকানো চার্জ নেই, সব স্বচ্ছ। আপনার পার্সেল ভলিউম অনুযায়ী
+   648→              সেরা রেট পান।
+   649→            </motion.p>
+   650→
+   651→            {/* Zone Toggle */}
+   652→            <motion.div
+   653→              initial={{ opacity: 0, y: 20 }}
+   654→              animate={{ opacity: 1, y: 0 }}
+   655→              transition={{ duration: 0.6, delay: 0.3 }}
+   656→              className="flex items-center justify-center"
+   657→            >
+   658→              <div className="inline-flex items-center rounded-2xl bg-card border border-border p-1.5 shadow-sm">
+   659→                <button
+   660→                  onClick={() => setIsOutside(false)}
+   661→                  className={`px-6 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+   662→                    !isOutside
+   663→                      ? 'bg-gradient-to-r from-[#F26522] to-[#C41E3A] text-white shadow-md'
+   664→                      : 'text-muted-foreground hover:text-foreground'
+   665→                  }`}
+   666→                >
+   667→                  ঢাকার ভিতরে
+   668→                </button>
+   669→                <button
+   670→                  onClick={() => setIsOutside(true)}
+   671→                  className={`px-6 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+   672→                    isOutside
+   673→                      ? 'bg-gradient-to-r from-[#F26522] to-[#C41E3A] text-white shadow-md'
+   674→                      : 'text-muted-foreground hover:text-foreground'
+   675→                  }`}
+   676→                >
+   677→                  ঢাকার বাইরে
+   678→                </button>
+   679→              </div>
+   680→            </motion.div>
+   681→          </div>
+   682→        </div>
+   683→      </section>
+   684→
+   685→      <div className="section-divider" />
+   686→      <PricingTableSection isOutside={isOutside} />
+   687→      <div className="section-divider" />
+   688→      <ZonePricingSection />
+   689→      <div className="section-divider" />
+   690→      <CodChargesSection />
+   691→      <div className="section-divider" />
+   692→      <AdditionalChargesSection />
+   693→      <CTASection />
+   694→    </main>
+   695→  );
+   696→}

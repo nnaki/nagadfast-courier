@@ -33,7 +33,7 @@ import {
   Users,
   Clock,
 } from 'lucide-react';
-import { useNavigation } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { toast } from 'sonner';
 
 /* ========== SECTION 1: HERO ========== */
@@ -391,7 +391,7 @@ const pricingTiers = [
 function PricingPreviewSection() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
-  const { navigate } = useNavigation();
+  const navigate = useAppStore((s) => s.navigate);
 
   return (
     <section ref={ref} className="py-20 sm:py-28 relative overflow-hidden">

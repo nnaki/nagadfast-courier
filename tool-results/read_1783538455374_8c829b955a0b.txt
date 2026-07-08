@@ -1,0 +1,698 @@
+     1→'use client';
+     2→
+     3→import { useState, useRef } from 'react';
+     4→import { motion, useInView } from 'framer-motion';
+     5→import { Button } from '@/components/ui/button';
+     6→import { Card, CardContent } from '@/components/ui/card';
+     7→import { Input } from '@/components/ui/input';
+     8→import { Textarea } from '@/components/ui/textarea';
+     9→import { Badge } from '@/components/ui/badge';
+    10→import {
+    11→  TrendingUp,
+    12→  DollarSign,
+    13→  Package,
+    14→  ShoppingCart,
+    15→  CreditCard,
+    16→  Crown,
+    17→  BarChart3,
+    18→  Users,
+    19→  Target,
+    20→  Zap,
+    21→  ArrowRight,
+    22→  Send,
+    23→  Rocket,
+    24→  Store,
+    25→  Newspaper,
+    26→  Building2,
+    27→  Home,
+    28→  Globe,
+    29→  Layers,
+    30→  PieChart,
+    31→  Banknote,
+    32→  HandCoins,
+    33→  ChevronRight,
+    34→  Gem,
+    35→} from 'lucide-react';
+    36→import { toast } from 'sonner';
+    37→import { useNavigation } from '@/lib/store';
+    38→import { formatNumber } from '@/lib/format';
+    39→
+    40→/* ──────────────── Data ──────────────── */
+    41→
+    42→const heroStats = [
+    43→  { label: 'YoY গ্রোথ', value: '২০০%+' },
+    44→  { label: 'মোট পার্সেল', value: '১.৫Cr+' },
+    45→  { label: 'মার্চেন্ট', value: '১০,০০০+' },
+    46→];
+    47→
+    48→const marketStats = [
+    49→  { label: 'ই-কমার্স মার্কেট CAGR', value: '২৫%+', sublabel: 'বার্ষিক প্রবৃদ্ধি' },
+    50→  { label: 'লজিস্টিকস মার্কেট', value: '৳৫০,০০০', sublabel: 'কোটি+ মার্কেট সাইজ' },
+    51→  { label: 'TAM', value: '৳১,০০,০০০', sublabel: 'কোটি মোট সম্ভাব্য বাজার' },
+    52→  { label: 'SAM', value: '৳২০,০০০', sublabel: 'কোটি সেবাযোগ্য বাজার' },
+    53→];
+    54→
+    55→const revenueStreams = [
+    56→  {
+    57→    icon: Truck,
+    58→    title: 'ডেলিভারি ফি',
+    59→    percentage: '৬০%',
+    60→    description: 'পার্সেল ডেলিভারি থেকে প্রাথমিক আয় — সেম-ডে, নেক্সট-ডে, রেগুলার সার্ভিস',
+    61→  },
+    62→  {
+    63→    icon: CreditCard,
+    64→    title: 'COD চার্জ',
+    65→    percentage: '২০%',
+    66→    description: 'ক্যাশ অন ডেলিভারি হ্যান্ডলিং ও কালেকশন ফি',
+    67→  },
+    68→  {
+    69→    icon: Crown,
+    70→    title: 'ভ্যালু-অ্যাডেড সার্ভিস',
+    71→    percentage: '১২%',
+    72→    description: 'প্রিমিয়াম প্যাকেজিং, ইন্স্যুরেন্স, ওয়্যারহাউজিং সার্ভিস',
+    73→  },
+    74→  {
+    75→    icon: Gem,
+    76→    title: 'সাবস্ক্রিপশন',
+    77→    percentage: '৮%',
+    78→    description: 'মার্চেন্ট সাবস্ক্রিপশন প্ল্যান, এন্টারপ্রাইজ কনট্রাক্ট',
+    79→  },
+    80→];
+    81→
+    82→const keyMetrics = [
+    83→  { label: 'GMV', value: '৳১,৫০০', unit: 'কোটি+', icon: DollarSign, color: 'from-[#F26522] to-[#C41E3A]' },
+    84→  { label: 'মাসিক অ্যাক্টিভ মার্চেন্ট', value: '৮,৫০০', unit: '+', icon: Users, color: 'from-emerald-500 to-emerald-700' },
+    85→  { label: 'মাসিক পার্সেল', value: '১৫', unit: 'লক্ষ+', icon: Package, color: 'from-blue-500 to-blue-700' },
+    86→  { label: 'ডেলিভারি সাকসেস রেট', value: '৯৭.৫', unit: '%', icon: Target, color: 'from-amber-500 to-amber-700' },
+    87→  { label: 'রেভিনিউ গ্রোথ', value: '২০০', unit: '%+ YoY', icon: TrendingUp, color: 'from-purple-500 to-purple-700' },
+    88→  { label: 'নেট রেভিনিউ মার্জিন', value: 'উন্নতিশীল', unit: '', icon: BarChart3, color: 'from-rose-500 to-rose-700' },
+    89→];
+    90→
+    91→const timeline = [
+    92→  { year: '২০২০', title: 'প্রতিষ্ঠা', description: 'নাগাদফাস্ট যাত্রা শুরু — ৫ জনের ছোট টিম নিয়ে', icon: Rocket },
+    93→  { year: '২০২১', title: '১,০০০ মার্চেন্ট', description: 'প্রথম বছরেই ১,০০০+ মার্চেন্ট অনবোর্ড', icon: Store },
+    94→  { year: '২০২২', title: '১০,০০০ মার্চেন্ট, সিরিজ A', description: 'দ্রুত বৃদ্ধি ও প্রথম ফান্ডিং রাউন্ড সম্পন্ন', icon: Banknote },
+    95→  { year: '২০২৩', title: '৬৪ জেলায় কভারেজ', description: 'সারা বাংলাদেশ কভারেজ ও AI রুট অপটিমাইজেশন', icon: Globe },
+    96→  { year: '২০২৪', title: '১.৫ কোটি পার্সেল', description: 'প্রফিটেবিলিটি অর্জন ও ১.৫ কোটি পার্সেল মাইলফলক', icon: Zap },
+    97→  { year: '২০২৫', title: '৫০,০০০ মার্চেন্ট টার্গেট', description: '৫০,০০০ মার্চেন্ট ও নতুন ভার্টিক্যাল এক্সপ্যানশন', icon: Layers },
+    98→];
+    99→
+   100→const sisterConcerns = [
+   101→  { name: 'নাগাদমার্ট', nameEn: 'NagadMart', icon: ShoppingCart, description: 'ই-কমার্স মার্কেটপ্লেস — বাংলাদেশের সবচেয়ে দ্রুত বর্ধনশীল অনলাইন শপিং প্ল্যাটফর্ম', color: 'from-emerald-500 to-emerald-700' },
+   102→  { name: 'নাগাদএক্সপ্রেস', nameEn: 'NagadXpress', icon: Zap, description: 'এক্সপ্রেস ডেলিভারি — ২ ঘন্টায় ঢাকায় ডেলিভারি গ্যারান্টি', color: 'from-[#F26522] to-[#C41E3A]' },
+   103→  { name: 'নাগাদ প্রেস', nameEn: 'Nagad Press', icon: Newspaper, description: 'মিডিয়া ও প্রকাশনা — লজিস্টিক্স ইন্ডাস্ট্রির খবর ও বিশ্লেষণ', color: 'from-blue-500 to-blue-700' },
+   104→  { name: 'নাগাদ নিউজ ২৪', nameEn: 'Nagad News 24', icon: Globe, description: 'নিউজ পোর্টাল — ২৪/৭ বাংলা নিউজ ও কারেন্ট অ্যাফেয়ার্স', color: 'from-rose-500 to-rose-700' },
+   105→  { name: 'নাগাদ রিয়েল এস্টেট', nameEn: 'Nagad Real Estate', icon: Building2, description: 'রিয়েল এস্টেট — আবাসন ও কমার্শিয়াল প্রপার্টি সমাধান', color: 'from-amber-500 to-amber-700' },
+   106→];
+   107→
+   108→/* ──────────────── Component ──────────────── */
+   109→
+   110→export default function InvestorPage() {
+   111→  const heroRef = useRef<HTMLDivElement>(null);
+   112→  const marketRef = useRef<HTMLDivElement>(null);
+   113→  const modelRef = useRef<HTMLDivElement>(null);
+   114→  const metricsRef = useRef<HTMLDivElement>(null);
+   115→  const timelineRef = useRef<HTMLDivElement>(null);
+   116→  const sisterRef = useRef<HTMLDivElement>(null);
+   117→  const contactRef = useRef<HTMLDivElement>(null);
+   118→
+   119→  const heroInView = useInView(heroRef, { once: true, margin: '-80px' });
+   120→  const marketInView = useInView(marketRef, { once: true, margin: '-80px' });
+   121→  const modelInView = useInView(modelRef, { once: true, margin: '-80px' });
+   122→  const metricsInView = useInView(metricsRef, { once: true, margin: '-80px' });
+   123→  const timelineInView = useInView(timelineRef, { once: true, margin: '-80px' });
+   124→  const sisterInView = useInView(sisterRef, { once: true, margin: '-80px' });
+   125→  const contactInView = useInView(contactRef, { once: true, margin: '-80px' });
+   126→
+   127→  const [formData, setFormData] = useState({
+   128→    name: '',
+   129→    organization: '',
+   130→    email: '',
+   131→    phone: '',
+   132→    amount: '',
+   133→    message: '',
+   134→  });
+   135→  const [submitting, setSubmitting] = useState(false);
+   136→
+   137→  const handleSubmit = async (e: React.FormEvent) => {
+   138→    e.preventDefault();
+   139→    setSubmitting(true);
+   140→    try {
+   141→      const res = await fetch('/api/leads', {
+   142→        method: 'POST',
+   143→        headers: { 'Content-Type': 'application/json' },
+   144→        body: JSON.stringify({ ...formData, type: 'investor', plan: 'investor' }),
+   145→      });
+   146→      const data = await res.json();
+   147→      if (res.ok) {
+   148→        toast.success(data.message || 'আপনার তথ্য সফলভাবে জমা হয়েছে!');
+   149→        setFormData({ name: '', organization: '', email: '', phone: '', amount: '', message: '' });
+   150→      } else {
+   151→        toast.error('কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+   152→      }
+   153→    } catch {
+   154→      toast.error('নেটওয়ার্ক ত্রুটি। আবার চেষ্টা করুন।');
+   155→    } finally {
+   156→      setSubmitting(false);
+   157→    }
+   158→  };
+   159→
+   160→  return (
+   161→    <div className="min-h-screen">
+   162→      {/* ═══════ Section 1: Hero ═══════ */}
+   163→      <section ref={heroRef} className="relative tracking-bar-gradient overflow-hidden">
+   164→        <div className="absolute inset-0 pointer-events-none">
+   165→          <div className="absolute top-20 right-10 w-80 h-80 bg-[#F26522]/5 rounded-full blur-3xl" />
+   166→          <div className="absolute bottom-20 left-10 w-96 h-96 bg-[#C41E3A]/5 rounded-full blur-3xl" />
+   167→          <div className="absolute inset-0 route-pattern opacity-25" />
+   168→        </div>
+   169→
+   170→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-32 pb-20 sm:pt-40 sm:pb-28">
+   171→          <motion.div
+   172→            initial={{ opacity: 0, y: 24 }}
+   173→            animate={heroInView ? { opacity: 1, y: 0 } : {}}
+   174→            transition={{ duration: 0.6 }}
+   175→            className="text-center max-w-4xl mx-auto"
+   176→          >
+   177→            <Badge className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 mb-6 hover:bg-[#F26522]/15">
+   178→              <TrendingUp className="mr-1.5 h-3.5 w-3.5" />
+   179→              ইনভেস্টর রিলেশনস
+   180→            </Badge>
+   181→
+   182→            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white mb-6 leading-tight">
+   183→              নাগাদফাস্টে <span className="text-gradient">বিনিয়োগের সুযোগ</span>
+   184→            </h1>
+   185→
+   186→            <p className="text-lg sm:text-xl text-white/60 mb-10 max-w-2xl mx-auto leading-relaxed">
+   187→              বাংলাদেশের দ্রুততম বর্ধনশীল লজিস্টিক্স প্ল্যাটফর্মে বিনিয়োগ করুন —
+   188→              ২০০%+ বার্ষিক প্রবৃদ্ধি ও ১.৫ কোটি+ পার্সেল ডেলিভারির সাফল্যের সাথে।
+   189→            </p>
+   190→
+   191→            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+   192→              <Button
+   193→                size="lg"
+   194→                className="bg-gradient-to-r from-[#F26522] to-[#C41E3A] text-white shadow-xl rounded-xl px-8 py-5 text-base font-semibold hover:shadow-[#F26522]/30 transition-all"
+   195→                onClick={() => contactRef.current?.scrollIntoView({ behavior: 'smooth' })}
+   196→              >
+   197→                <HandCoins className="mr-2 h-4 w-4" />
+   198→                বিনিয়োগের জন্য আবেদন করুন
+   199→                <ArrowRight className="ml-2 h-4 w-4" />
+   200→              </Button>
+   201→              <Button
+   202→                size="lg"
+   203→                variant="outline"
+   204→                className="border-white/20 text-white hover:bg-white/10 rounded-xl px-8 py-5 text-base font-semibold"
+   205→                onClick={() => metricsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+   206→              >
+   207→                <BarChart3 className="mr-2 h-4 w-4" />
+   208→                মেট্রিক্স দেখুন
+   209→              </Button>
+   210→            </div>
+   211→
+   212→            {/* Stats Row */}
+   213→            <div className="grid grid-cols-3 gap-4 sm:gap-6 max-w-2xl mx-auto">
+   214→              {heroStats.map((stat, i) => (
+   215→                <motion.div
+   216→                  key={stat.label}
+   217→                  initial={{ opacity: 0, y: 16 }}
+   218→                  animate={heroInView ? { opacity: 1, y: 0 } : {}}
+   219→                  transition={{ duration: 0.4, delay: 0.3 + i * 0.1 }}
+   220→                  className="glass-card rounded-2xl p-4 sm:p-5 text-center"
+   221→                >
+   222→                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient mb-1">{stat.value}</div>
+   223→                  <div className="text-xs sm:text-sm text-white/50">{stat.label}</div>
+   224→                </motion.div>
+   225→              ))}
+   226→            </div>
+   227→          </motion.div>
+   228→        </div>
+   229→      </section>
+   230→
+   231→      <div className="section-divider" />
+   232→
+   233→      {/* ═══════ Section 2: Market Opportunity ═══════ */}
+   234→      <section ref={marketRef} className="py-20 sm:py-28 relative route-pattern">
+   235→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   236→          <motion.div
+   237→            initial={{ opacity: 0, y: 20 }}
+   238→            animate={marketInView ? { opacity: 1, y: 0 } : {}}
+   239→            transition={{ duration: 0.5 }}
+   240→            className="text-center max-w-3xl mx-auto mb-14"
+   241→          >
+   242→            <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 mb-4">
+   243→              <Globe className="mr-1.5 h-3.5 w-3.5" />
+   244→              মার্কেট অপর্চুনিটি
+   245→            </Badge>
+   246→            <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-4">
+   247→              বিশাল <span className="text-gradient">বাজারের</span> সম্ভাবনা
+   248→            </h2>
+   249→            <p className="text-muted-foreground text-lg">
+   250→              বাংলাদেশের ই-কমার্স মার্কেট ২৫%+ CAGR হারে বর্ধনশীল — নাগাদফাস্ট এই সুযোগ কাজে লাগাচ্ছে
+   251→            </p>
+   252→          </motion.div>
+   253→
+   254→          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+   255→            {marketStats.map((stat, i) => (
+   256→              <motion.div
+   257→                key={stat.label}
+   258→                initial={{ opacity: 0, y: 16 }}
+   259→                animate={marketInView ? { opacity: 1, y: 0 } : {}}
+   260→                transition={{ duration: 0.4, delay: 0.1 + i * 0.08 }}
+   261→              >
+   262→                <Card className="h-full border-border/60 hover:shadow-xl hover:border-[#F26522]/20 hover:-translate-y-1 transition-all duration-300">
+   263→                  <CardContent className="p-6 text-center">
+   264→                    <div className="text-3xl sm:text-4xl font-extrabold text-gradient mb-1">{stat.value}</div>
+   265→                    <div className="text-sm font-semibold text-foreground mb-1">{stat.label}</div>
+   266→                    <div className="text-xs text-muted-foreground">{stat.sublabel}</div>
+   267→                  </CardContent>
+   268→                </Card>
+   269→              </motion.div>
+   270→            ))}
+   271→          </div>
+   272→
+   273→          {/* TAM/SAM/SOM Visual */}
+   274→          <motion.div
+   275→            initial={{ opacity: 0, y: 20 }}
+   276→            animate={marketInView ? { opacity: 1, y: 0 } : {}}
+   277→            transition={{ duration: 0.5, delay: 0.5 }}
+   278→            className="mt-12 max-w-3xl mx-auto"
+   279→          >
+   280→            <Card className="border-border/50 overflow-hidden">
+   281→              <CardContent className="p-0">
+   282→                <div className="grid grid-cols-3">
+   283→                  <div className="bg-[#F26522]/5 p-6 text-center border-r border-border/30">
+   284→                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">TAM</div>
+   285→                    <div className="text-xl sm:text-2xl font-extrabold text-foreground">৳১,০০,০০০ কোটি</div>
+   286→                    <div className="text-xs text-muted-foreground mt-1">মোট সম্ভাব্য বাজার</div>
+   287→                  </div>
+   288→                  <div className="bg-[#F26522]/10 p-6 text-center border-r border-border/30">
+   289→                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">SAM</div>
+   290→                    <div className="text-xl sm:text-2xl font-extrabold text-foreground">৳২০,০০০ কোটি</div>
+   291→                    <div className="text-xs text-muted-foreground mt-1">সেবাযোগ্য বাজার</div>
+   292→                  </div>
+   293→                  <div className="bg-[#F26522]/15 p-6 text-center">
+   294→                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">SOM</div>
+   295→                    <div className="text-xl sm:text-2xl font-extrabold text-gradient">৳১,৫০০ কোটি</div>
+   296→                    <div className="text-xs text-muted-foreground mt-1">আমাদের লক্ষ্য বাজার</div>
+   297→                  </div>
+   298→                </div>
+   299→              </CardContent>
+   300→            </Card>
+   301→          </motion.div>
+   302→        </div>
+   303→      </section>
+   304→
+   305→      <div className="section-divider" />
+   306→
+   307→      {/* ═══════ Section 3: Business Model ═══════ */}
+   308→      <section ref={modelRef} className="py-20 sm:py-28 bg-background relative">
+   309→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   310→          <motion.div
+   311→            initial={{ opacity: 0, y: 20 }}
+   312→            animate={modelInView ? { opacity: 1, y: 0 } : {}}
+   313→            transition={{ duration: 0.5 }}
+   314→            className="text-center max-w-3xl mx-auto mb-14"
+   315→          >
+   316→            <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 mb-4">
+   317→              <PieChart className="mr-1.5 h-3.5 w-3.5" />
+   318→              বিজনেস মডেল
+   319→            </Badge>
+   320→            <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-4">
+   321→              ডাইভার্সিফাইড <span className="text-gradient">রেভিনিউ স্ট্রিম</span>
+   322→            </h2>
+   323→            <p className="text-muted-foreground text-lg">
+   324→              একাধিক রেভিনিউ সোর্স থেকে স্থিতিশীল ও টেকসই আয়
+   325→            </p>
+   326→          </motion.div>
+   327→
+   328→          <div className="grid sm:grid-cols-2 gap-5 sm:gap-6 mb-12">
+   329→            {revenueStreams.map((stream, i) => (
+   330→              <motion.div
+   331→                key={stream.title}
+   332→                initial={{ opacity: 0, y: 20 }}
+   333→                animate={modelInView ? { opacity: 1, y: 0 } : {}}
+   334→                transition={{ duration: 0.4, delay: 0.1 + i * 0.1 }}
+   335→              >
+   336→                <Card className="h-full border-border/60 hover:shadow-xl hover:border-[#F26522]/20 hover:-translate-y-1 transition-all duration-300 group">
+   337→                  <CardContent className="p-6">
+   338→                    <div className="flex items-start gap-4">
+   339→                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F26522]/10 to-[#C41E3A]/5 text-[#F26522] shrink-0 group-hover:scale-110 transition-transform duration-300">
+   340→                        <stream.icon className="h-6 w-6" />
+   341→                      </div>
+   342→                      <div className="flex-1 min-w-0">
+   343→                        <div className="flex items-center justify-between mb-1">
+   344→                          <h3 className="text-lg font-bold text-foreground">{stream.title}</h3>
+   345→                          <Badge className="bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 font-bold text-sm">
+   346→                            {stream.percentage}
+   347→                          </Badge>
+   348→                        </div>
+   349→                        <p className="text-sm text-muted-foreground leading-relaxed">{stream.description}</p>
+   350→                        {/* Visual bar */}
+   351→                        <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+   352→                          <motion.div
+   353→                            initial={{ width: 0 }}
+   354→                            animate={modelInView ? { width: stream.percentage } : {}}
+   355→                            transition={{ duration: 0.8, delay: 0.3 + i * 0.1 }}
+   356→                            className="h-full bg-gradient-to-r from-[#F26522] to-[#C41E3A] rounded-full"
+   357→                          />
+   358→                        </div>
+   359→                      </div>
+   360→                    </div>
+   361→                  </CardContent>
+   362→                </Card>
+   363→              </motion.div>
+   364→            ))}
+   365→          </div>
+   366→
+   367→          {/* Unit Economics Summary */}
+   368→          <motion.div
+   369→            initial={{ opacity: 0, y: 20 }}
+   370→            animate={modelInView ? { opacity: 1, y: 0 } : {}}
+   371→            transition={{ duration: 0.5, delay: 0.6 }}
+   372→            className="max-w-2xl mx-auto"
+   373→          >
+   374→            <Card className="border-border/50 bg-gradient-to-br from-[#F26522]/5 to-[#C41E3A]/5">
+   375→              <CardContent className="p-6">
+   376→                <h3 className="text-lg font-bold text-foreground mb-4 text-center">ইউনিট ইকোনমিক্স</h3>
+   377→                <div className="grid sm:grid-cols-3 gap-4">
+   378→                  <div className="text-center">
+   379→                    <div className="text-2xl font-extrabold text-gradient">৳৮৫</div>
+   380→                    <div className="text-xs text-muted-foreground mt-1">গড় রেভিনিউ/পার্সেল</div>
+   381→                  </div>
+   382→                  <div className="text-center">
+   383→                    <div className="text-2xl font-extrabold text-gradient">৳৬২</div>
+   384→                    <div className="text-xs text-muted-foreground mt-1">গড় খরচ/পার্সেল</div>
+   385→                  </div>
+   386→                  <div className="text-center">
+   387→                    <div className="text-2xl font-extrabold text-gradient">৳২৩</div>
+   388→                    <div className="text-xs text-muted-foreground mt-1">গড় কন্ট্রিবিউশন/পার্সেল</div>
+   389→                  </div>
+   390→                </div>
+   391→              </CardContent>
+   392→            </Card>
+   393→          </motion.div>
+   394→        </div>
+   395→      </section>
+   396→
+   397→      <div className="section-divider" />
+   398→
+   399→      {/* ═══════ Section 4: Key Metrics Dashboard ═══════ */}
+   400→      <section ref={metricsRef} className="py-20 sm:py-28 relative route-pattern">
+   401→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   402→          <motion.div
+   403→            initial={{ opacity: 0, y: 20 }}
+   404→            animate={metricsInView ? { opacity: 1, y: 0 } : {}}
+   405→            transition={{ duration: 0.5 }}
+   406→            className="text-center max-w-3xl mx-auto mb-14"
+   407→          >
+   408→            <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 mb-4">
+   409→              <BarChart3 className="mr-1.5 h-3.5 w-3.5" />
+   410→              কী মেট্রিক্স
+   411→            </Badge>
+   412→            <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-4">
+   413→              পারফরম্যান্স <span className="text-gradient">ড্যাশবোর্ড</span>
+   414→            </h2>
+   415→            <p className="text-muted-foreground text-lg">
+   416→              নাগাদফাস্টের প্রধান ব্যবসায়িক সূচকাংক
+   417→            </p>
+   418→          </motion.div>
+   419→
+   420→          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+   421→            {keyMetrics.map((metric, i) => (
+   422→              <motion.div
+   423→                key={metric.label}
+   424→                initial={{ opacity: 0, y: 20 }}
+   425→                animate={metricsInView ? { opacity: 1, y: 0 } : {}}
+   426→                transition={{ duration: 0.4, delay: 0.1 + i * 0.08 }}
+   427→              >
+   428→                <Card className="h-full border-border/60 hover:shadow-xl hover:border-[#F26522]/20 hover:-translate-y-1 transition-all duration-300 group">
+   429→                  <CardContent className="p-6">
+   430→                    <div className="flex items-center gap-4">
+   431→                      <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${metric.color} text-white shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+   432→                        <metric.icon className="h-6 w-6" />
+   433→                      </div>
+   434→                      <div>
+   435→                        <div className="flex items-baseline gap-1.5">
+   436→                          <span className="text-2xl sm:text-3xl font-extrabold text-foreground">{metric.value}</span>
+   437→                          <span className="text-sm text-muted-foreground font-medium">{metric.unit}</span>
+   438→                        </div>
+   439→                        <div className="text-sm text-muted-foreground mt-0.5">{metric.label}</div>
+   440→                      </div>
+   441→                    </div>
+   442→                  </CardContent>
+   443→                </Card>
+   444→              </motion.div>
+   445→            ))}
+   446→          </div>
+   447→        </div>
+   448→      </section>
+   449→
+   450→      <div className="section-divider" />
+   451→
+   452→      {/* ═══════ Section 5: Growth Timeline ═══════ */}
+   453→      <section ref={timelineRef} className="py-20 sm:py-28 bg-background relative">
+   454→        <div className="absolute inset-0 pointer-events-none">
+   455→          <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] rounded-full bg-[#F26522]/3 blur-3xl" />
+   456→        </div>
+   457→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   458→          <motion.div
+   459→            initial={{ opacity: 0, y: 20 }}
+   460→            animate={timelineInView ? { opacity: 1, y: 0 } : {}}
+   461→            transition={{ duration: 0.5 }}
+   462→            className="text-center max-w-3xl mx-auto mb-14"
+   463→          >
+   464→            <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 mb-4">
+   465→              <Rocket className="mr-1.5 h-3.5 w-3.5" />
+   466→              গ্রোথ জার্নি
+   467→            </Badge>
+   468→            <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-4">
+   469→              আমাদের <span className="text-gradient">সাফল্যের পথচলা</span>
+   470→            </h2>
+   471→            <p className="text-muted-foreground text-lg">
+   472→              ২০২০ থেকে ২০২৫ — একটি ছোট টিম থেকে দেশের সবচেয়ে বড় লজিস্টিকস প্ল্যাটফর্ম
+   473→            </p>
+   474→          </motion.div>
+   475→
+   476→          <div className="relative max-w-3xl mx-auto">
+   477→            {/* Vertical line */}
+   478→            <div className="absolute left-6 sm:left-1/2 sm:-translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-[#F26522] via-[#C41E3A] to-[#F26522]/20" />
+   479→
+   480→            <div className="space-y-8 sm:space-y-0">
+   481→              {timeline.map((item, i) => (
+   482→                <motion.div
+   483→                  key={item.year}
+   484→                  initial={{ opacity: 0, y: 20 }}
+   485→                  animate={timelineInView ? { opacity: 1, y: 0 } : {}}
+   486→                  transition={{ duration: 0.4, delay: 0.15 + i * 0.12 }}
+   487→                  className={`relative flex items-start gap-5 sm:gap-0 ${
+   488→                    i % 2 === 0 ? 'sm:flex-row' : 'sm:flex-row-reverse'
+   489→                  } ${i < timeline.length - 1 ? 'sm:mb-12' : ''}`}
+   490→                >
+   491→                  {/* Content - left side on desktop */}
+   492→                  <div className={`hidden sm:flex sm:w-1/2 ${i % 2 === 0 ? 'justify-end pr-8' : 'justify-start pl-8'}`}>
+   493→                    <Card className="border-border/50 hover:shadow-lg hover:border-[#F26522]/20 transition-all max-w-sm w-full">
+   494→                      <CardContent className="p-5">
+   495→                        <div className="flex items-center gap-2 mb-2">
+   496→                          <Badge variant="outline" className="font-bold text-sm border-[#F26522]/30 text-[#F26522]">
+   497→                            {item.year}
+   498→                          </Badge>
+   499→                        </div>
+   500→                        <h3 className="text-base font-bold text-foreground mb-1">{item.title}</h3>
+   501→                        <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+   502→                      </CardContent>
+   503→                    </Card>
+   504→                  </div>
+   505→
+   506→                  {/* Center dot */}
+   507→                  <div className="relative z-10 shrink-0">
+   508→                    <div className="h-12 w-12 rounded-full bg-gradient-to-br from-[#F26522] to-[#C41E3A] flex items-center justify-center shadow-lg shadow-[#F26522]/20 border-4 border-background">
+   509→                      <item.icon className="h-5 w-5 text-white" />
+   510→                    </div>
+   511→                  </div>
+   512→
+   513→                  {/* Content - right side on desktop (empty for desktop) */}
+   514→                  <div className={`hidden sm:flex sm:w-1/2 ${i % 2 === 0 ? 'justify-start pl-8' : 'justify-end pr-8'}`} />
+   515→
+   516→                  {/* Mobile content */}
+   517→                  <div className="sm:hidden flex-1 min-w-0 pl-2">
+   518→                    <Badge variant="outline" className="font-bold text-xs border-[#F26522]/30 text-[#F26522] mb-2">
+   519→                      {item.year}
+   520→                    </Badge>
+   521→                    <h3 className="text-base font-bold text-foreground mb-1">{item.title}</h3>
+   522→                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+   523→                  </div>
+   524→                </motion.div>
+   525→              ))}
+   526→            </div>
+   527→          </div>
+   528→        </div>
+   529→      </section>
+   530→
+   531→      <div className="section-divider" />
+   532→
+   533→      {/* ═══════ Section 6: Sister Concerns ═══════ */}
+   534→      <section ref={sisterRef} className="py-20 sm:py-28 relative route-pattern">
+   535→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   536→          <motion.div
+   537→            initial={{ opacity: 0, y: 20 }}
+   538→            animate={sisterInView ? { opacity: 1, y: 0 } : {}}
+   539→            transition={{ duration: 0.5 }}
+   540→            className="text-center max-w-3xl mx-auto mb-14"
+   541→          >
+   542→            <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-[#F26522]/10 text-[#F26522] border-[#F26522]/20 mb-4">
+   543→              <Layers className="mr-1.5 h-3.5 w-3.5" />
+   544→              সিস্টার কনসার্ন
+   545→            </Badge>
+   546→            <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-4">
+   547→              নাগাদ <span className="text-gradient">ইকোসিস্টেম</span>
+   548→            </h2>
+   549→            <p className="text-muted-foreground text-lg">
+   550→              একাধিক ভার্টিক্যালে সমন্বিত ব্যবসায়িক ইকোসিস্টেম
+   551→            </p>
+   552→          </motion.div>
+   553→
+   554→          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+   555→            {sisterConcerns.map((sc, i) => (
+   556→              <motion.div
+   557→                key={sc.name}
+   558→                initial={{ opacity: 0, y: 20 }}
+   559→                animate={sisterInView ? { opacity: 1, y: 0 } : {}}
+   560→                transition={{ duration: 0.4, delay: 0.1 + i * 0.08 }}
+   561→              >
+   562→                <Card className="h-full border-border/60 hover:shadow-xl hover:border-[#F26522]/20 hover:-translate-y-1 transition-all duration-300 group cursor-default">
+   563→                  <CardContent className="p-6">
+   564→                    {/* Logo-like header */}
+   565→                    <div className="flex items-center gap-4 mb-4">
+   566→                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${sc.color} text-white shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+   567→                        <sc.icon className="h-7 w-7" />
+   568→                      </div>
+   569→                      <div>
+   570→                        <h3 className="text-lg font-bold text-foreground">{sc.name}</h3>
+   571→                        <p className="text-xs text-muted-foreground">{sc.nameEn}</p>
+   572→                      </div>
+   573→                    </div>
+   574→                    <p className="text-sm text-muted-foreground leading-relaxed">{sc.description}</p>
+   575→                  </CardContent>
+   576→                </Card>
+   577→              </motion.div>
+   578→            ))}
+   579→          </div>
+   580→        </div>
+   581→      </section>
+   582→
+   583→      <div className="section-divider" />
+   584→
+   585→      {/* ═══════ Section 7: Investment CTA ═══════ */}
+   586→      <section ref={contactRef} className="py-20 sm:py-28 tracking-bar-gradient relative overflow-hidden">
+   587→        <div className="absolute inset-0 pointer-events-none">
+   588→          <div className="absolute top-0 left-1/3 w-[500px] h-[500px] rounded-full bg-[#F26522]/5 blur-3xl" />
+   589→          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full bg-[#C41E3A]/5 blur-3xl" />
+   590→          <div className="absolute inset-0 route-pattern opacity-20" />
+   591→        </div>
+   592→
+   593→        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+   594→          <motion.div
+   595→            initial={{ opacity: 0, y: 20 }}
+   596→            animate={contactInView ? { opacity: 1, y: 0 } : {}}
+   597→            transition={{ duration: 0.5 }}
+   598→            className="text-center max-w-3xl mx-auto mb-12"
+   599→          >
+   600→            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+   601→              বিনিয়োগ সম্পর্কে <span className="text-gradient">বিস্তারিত জানতে</span> চান?
+   602→            </h2>
+   603→            <p className="text-lg text-white/60">
+   604→              আমাদের ইনভেস্টর রিলেশনস টিম আপনার সাথে যোগাযোগ করবে
+   605→            </p>
+   606→          </motion.div>
+   607→
+   608→          <motion.div
+   609→            initial={{ opacity: 0, y: 24 }}
+   610→            animate={contactInView ? { opacity: 1, y: 0 } : {}}
+   611→            transition={{ duration: 0.5, delay: 0.2 }}
+   612→            className="max-w-2xl mx-auto"
+   613→          >
+   614→            <Card className="border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl">
+   615→              <CardContent className="p-6 sm:p-8">
+   616→                <form onSubmit={handleSubmit} className="space-y-5">
+   617→                  <div className="grid sm:grid-cols-2 gap-4">
+   618→                    <div>
+   619→                      <label className="text-sm font-medium text-white/70 mb-1.5 block">নাম *</label>
+   620→                      <Input
+   621→                        required
+   622→                        placeholder="আপনার পুরো নাম"
+   623→                        value={formData.name}
+   624→                        onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+   625→                        className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#F26522]"
+   626→                      />
+   627→                    </div>
+   628→                    <div>
+   629→                      <label className="text-sm font-medium text-white/70 mb-1.5 block">সংস্থা *</label>
+   630→                      <Input
+   631→                        required
+   632→                        placeholder="সংস্থা/ফান্ডের নাম"
+   633→                        value={formData.organization}
+   634→                        onChange={(e) => setFormData((p) => ({ ...p, organization: e.target.value }))}
+   635→                        className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#F26522]"
+   636→                      />
+   637→                    </div>
+   638→                  </div>
+   639→                  <div className="grid sm:grid-cols-2 gap-4">
+   640→                    <div>
+   641→                      <label className="text-sm font-medium text-white/70 mb-1.5 block">ইমেইল *</label>
+   642→                      <Input
+   643→                        required
+   644→                        type="email"
+   645→                        placeholder="you@fund.com"
+   646→                        value={formData.email}
+   647→                        onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
+   648→                        className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#F26522]"
+   649→                      />
+   650→                    </div>
+   651→                    <div>
+   652→                      <label className="text-sm font-medium text-white/70 mb-1.5 block">ফোন *</label>
+   653→                      <Input
+   654→                        required
+   655→                        placeholder="০১XXXXXXXXX"
+   656→                        value={formData.phone}
+   657→                        onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
+   658→                        className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#F26522]"
+   659→                      />
+   660→                    </div>
+   661→                  </div>
+   662→                  <div>
+   663→                    <label className="text-sm font-medium text-white/70 mb-1.5 block">বিনিয়োগের পরিমাণ</label>
+   664→                    <Input
+   665→                      placeholder="যেমন: ৫ কোটি - ১০ কোটি টাকা"
+   666→                      value={formData.amount}
+   667→                      onChange={(e) => setFormData((p) => ({ ...p, amount: e.target.value }))}
+   668→                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#F26522]"
+   669→                    />
+   670→                  </div>
+   671→                  <div>
+   672→                    <label className="text-sm font-medium text-white/70 mb-1.5 block">বার্তা</label>
+   673→                    <Textarea
+   674→                      placeholder="আপনার বিনিয়োগের আগ্রহ বা প্রশ্ন লিখুন..."
+   675→                      rows={4}
+   676→                      value={formData.message}
+   677→                      onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
+   678→                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-[#F26522]"
+   679→                    />
+   680→                  </div>
+   681→                  <Button
+   682→                    type="submit"
+   683→                    disabled={submitting}
+   684→                    size="lg"
+   685→                    className="w-full bg-gradient-to-r from-[#F26522] to-[#C41E3A] text-white shadow-xl rounded-xl font-semibold py-5 hover:shadow-[#F26522]/30 transition-all"
+   686→                  >
+   687→                    {submitting ? 'জমা হচ্ছে...' : 'বিনিয়োগের আগ্রহ জানান'}
+   688→                    <Send className="ml-2 h-4 w-4" />
+   689→                  </Button>
+   690→                </form>
+   691→              </CardContent>
+   692→            </Card>
+   693→          </motion.div>
+   694→        </div>
+   695→      </section>
+   696→    </div>
+   697→  );
+   698→}

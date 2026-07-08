@@ -34,7 +34,6 @@ import {
   Gem,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useNavigation } from '@/lib/store';
 import { formatNumber } from '@/lib/format';
 
 /* ──────────────── Data ──────────────── */
