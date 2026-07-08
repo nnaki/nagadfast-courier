@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  type        String   @default("merchant") // merchant, enterprise, developer
+  plan        String?  // silver, gold, platinum, enterprise
+  message     String?
+  status      String   @default("new") // new, contacted, qualified, converted, lost
+  source      String   @default("website") // website, referral, campaign
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("open") // open, in_progress, resolved, closed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JobListing {
+  id          String   @id @default(cuid())
+  title       String
+  department  String
+  location    String
+  type        String   @default("full-time") // full-time, part-time, contract, internship
+  level       String   @default("mid") // junior, mid, senior, lead, principal
+  salaryMin   Int?
+  salaryMax   Int?
+  description String
+  requirements String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteStats {
+  id              String   @id @default(cuid())
+  totalParcels    Int      @default(0)
+  totalMerchants  Int      @default(0)
+  totalRiders     Int      @default(0)
+  districtsCovered Int     @default(0)
+  totalHubs       Int      @default(0)
+  totalRevenue    Float    @default(0)
+  avgDeliveryHrs  Float    @default(0)
+  updatedAt       DateTime @updatedAt
+}
+
+model FeaturedProduct {
+  id          String   @id @default(cuid())
+  name        String
+  shopName    String
+  price       Float
+  originalPrice Float?
+  imageUrl    String
+  category    String
+  rating      Float    @default(4.5)
+  reviewCount Int      @default(0)
+  isTrending  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
