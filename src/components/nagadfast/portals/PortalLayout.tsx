@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Search, Bell, LogOut, Menu } from 'lucide-react';
 import { useAppStore, portalMeta, type PortalType } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,18 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import PortalSidebar from './PortalSidebar';
+
+/* ===== ROUTER LOADERS ===== */
+type ModuleGetter = (id: string) => React.ComponentType | null;
+const routerLoaders: Partial<Record<PortalType, () => Promise<ModuleGetter>>> = {
+  merchant: () => import('./merchant/merchantRouter').then((m) => m.default),
+  rider: () => import('./rider/riderRouter').then((m) => m.default),
+  customer: () => import('./customer/customerRouter').then((m) => m.default),
+  'ai-command': () => import('./ai-command/aiCommandRouter').then((m) => m.default),
+  bi: () => import('./bi/biRouter').then((m) => m.default),
+  'call-center': () => import('./call-center/callCenterRouter').then((m) => m.default),
+  support: () => import('./support/supportRouter').then((m) => m.default),
+};
 
 /* ===== LAZY DASHBOARD IMPORTS ===== */
 const MerchantDashboard = lazy(() => import('./merchant/MerchantDashboard'));
@@ -71,6 +83,26 @@ function DashboardSkeleton() {
       </div>
     </div>
   );
+}
+
+/* ===== MODULE LOADER (USES ROUTERS) ===== */
+function ModuleLoader({ portal, moduleId }: { portal: PortalType; moduleId: string }) {
+  const [ModuleComponent, setModuleComponent] = useState<React.ComponentType | null>(null);
+
+  useEffect(() => {
+    const loader = routerLoaders[portal];
+    if (!loader) return;
+    let cancelled = false;
+    loader().then((getModule) => {
+      if (cancelled) return;
+      const Component = getModule(moduleId);
+      setModuleComponent(() => Component);
+    });
+    return () => { cancelled = true; };
+  }, [portal, moduleId]);
+
+  if (!ModuleComponent) return <DashboardSkeleton />;
+  return <ModuleComponent />;
 }
 
 /* ===== NON-DASHBOARD MODULE PLACEHOLDER ===== */
@@ -207,6 +239,8 @@ export default function PortalLayout() {
             <Suspense fallback={<DashboardSkeleton />}>
               <DashboardComponent />
             </Suspense>
+          ) : routerLoaders[activePortal] ? (
+            <ModuleLoader portal={activePortal} moduleId={portalModule} />
           ) : (
             <ModulePlaceholder />
           )}

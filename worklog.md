@@ -145,3 +145,223 @@ Stage Summary:
 - Orange (#F26522) + Red (#C41E3A) brand colors
 - Bengali-first content throughout
 - Verified: HTTP 200, 49KB HTML, proper SEO metadata
+
+---
+Task ID: 5
+Agent: Module Builder
+Task: Create missing portal module files for Security, Developer, Franchise, and Warehouse portals
+
+Work Log:
+- Created shared PortalShared.tsx with PageHeader, EmptyState, StatusBadge components (90 lines)
+- Created Security portal router + 5 modules:
+  - securityRouter.ts (12 lines) — maps rbac, kyc, api-keys, audit, incidents
+  - RBAC.tsx (88 lines) — role-based access control with 12 roles, toggle switches
+  - KYCAML.tsx (103 lines) — KYC/AML compliance with risk scores, progress bars
+  - SecurityApiKeyManager.tsx (119 lines) — API key management with show/hide/copy, environment badges
+  - SecurityAuditLog.tsx (123 lines) — security audit logs with severity badges, search filter
+  - IncidentManager.tsx (118 lines) — incident tracking with priority levels, assignment
+- Created Developer portal router + 6 modules:
+  - developerPortalRouter.ts (13 lines) — maps api-docs, sdk, webhooks, sandbox, api-keys, logs
+  - ApiDocs.tsx (105 lines) — API endpoint list with method colors, version badges
+  - SDKManager.tsx (136 lines) — SDK cards for PHP/Node.js/Python/Java with ratings
+  - WebhookManager.tsx (116 lines) — webhook list with success rates, event badges
+  - SandboxConsole.tsx (155 lines) — interactive API tester with response viewer, recent tests
+  - ApiKeyManager.tsx (130 lines) — developer API key management with key visibility toggle
+  - ApiLogViewer.tsx (138 lines) — API request log viewer with status code colors
+- Created Franchise portal router + 3 modules:
+  - franchiseRouter.ts (10 lines) — maps operations, revenue, performance
+  - FranchiseOperations.tsx (108 lines) — franchise list with rider counts, area coverage
+  - RevenueShare.tsx (120 lines) — revenue sharing with progress bars, settlement status
+  - PerformanceMetrics.tsx (153 lines) — franchise ranking with delivery rates, NPS scores, trends
+- Created Warehouse portal router + 4 modules:
+  - warehouseRouter.ts (11 lines) — maps receiving, putaway, picking, bell-storage
+  - WarehouseReceiving.tsx (75 lines) — receiving log with PO tracking
+  - WarehousePutaway.tsx (94 lines) — putaway tasks with storage zone usage bars
+  - WarehousePicking.tsx (104 lines) — pick list with priority badges, picker assignment
+  - WarehouseBellStorage.tsx (123 lines) — zone capacity overview with hold parcel tracking
+- Fixed lint errors: converted Bengali numerals used as JS number literals to Arabic numerals in RBAC.tsx and PerformanceMetrics.tsx
+- All new files pass ESLint (remaining 20 lint errors are pre-existing in other portals)
+
+Stage Summary:
+- 23 files created, 2,244 total lines
+- All modules follow consistent pattern: 'use client', KPI cards at top, data table below
+- Realistic Bengali mock data throughout (names, addresses, business terms)
+- Dark mode support via dark: Tailwind prefixes on all badge/color classes
+- Shared PortalShared.tsx provides PageHeader, EmptyState, StatusBadge for reuse
+- All modules use shadcn/ui components (Card, Table, Badge, Button, Input, Progress, Switch)
+- All modules use lucide-react icons
+- Routers use dynamic imports with consistent getModule(id) export pattern
+- Developer portal router maps sidebar id 'logs' (not 'api-log') to ApiLogViewer
+
+---
+Task ID: 6
+Agent: Module Builder
+Task: Create missing portal module files for Finance, HRM, and CRM portals
+
+Work Log:
+- Created Finance portal router + 8 modules (10 files, 1,264 lines):
+  - financeRouter.ts (17 lines) — maps cod, merchant-settlement, franchise-settlement, rider-commission, payroll, ledger, vat, banking, audit
+  - CODManagement.tsx (140 lines) — COD collection tracking with hub-wise tab, progress bars for collection targets
+  - MerchantSettlement.tsx (106 lines) — Settlement list with net amounts, payment methods, batch settlement button
+  - FranchiseSettlement.tsx (107 lines) — Franchise payments with revenue share %, delivery counts, performance bars
+  - RiderCommission.tsx (148 lines) — Commission calculations with slab structure tab, bonus/deduction columns
+  - Payroll.tsx (154 lines) — Employee payroll with department summary tab, budget vs spent progress
+  - GeneralLedger.tsx (165 lines) — Accounting ledger with chart of accounts tab, debit/credit entries
+  - VATAIT.tsx (154 lines) — Tax management with filing list, deadline alerts with progress bars
+  - Banking.tsx (164 lines) — Bank accounts/transactions with inflow/outflow badges, fund transfer button
+  - AuditTrail.tsx (109 lines) — Financial audit log with risk severity badges, IP addresses, user roles
+- Created HRM portal router + 5 modules (6 files, 705 lines):
+  - hrmRouter.ts (13 lines) — maps recruitment, employees, payroll, attendance, leave
+  - Recruitment.tsx (139 lines) — Job postings with pipeline visualization, urgency badges, applicant counts
+  - EmployeeList.tsx (105 lines) — Employee directory with department, phone, join date, status
+  - HRMPayroll.tsx (148 lines) — Salary list with overtime/bonus/deduction, budget vs spent tab
+  - HRMAttendance.tsx (144 lines) — Daily attendance with check-in/out times, department-wise rates
+  - LeaveManagement.tsx (156 lines) — Leave requests with approval workflow, balance summary tab
+- Created CRM portal router + 4 modules (5 files, 636 lines):
+  - crmRouter.ts (12 lines) — maps leads, merchants, customers, campaigns
+  - LeadManagement.tsx (147 lines) — Sales pipeline visualization, lead scoring with progress bars, source tracking
+  - MerchantRelations.tsx (163 lines) — Merchant health monitoring with NPS scores, recent activity feed
+  - Customer360.tsx (155 lines) — Customer profiles with segment badges, support interaction tracking
+  - CampaignManager.tsx (159 lines) — Campaign list with channel performance tab, ROI tracking
+- Fixed lint error: Bengali digits (৪,৬,৩,৯০,১) used as JS number literals in LeaveManagement.tsx converted to Arabic numerals
+- All 21 new files pass ESLint with zero errors
+
+Stage Summary:
+- 21 files created, 2,605 total lines
+- All modules follow consistent pattern: 'use client', KPI cards with gradient backgrounds at top, data table or content below
+- Realistic Bengali mock data throughout (amounts in ৳, Bengali names, business addresses, phone numbers)
+- Dark mode support via dark: Tailwind prefixes on all badge/color classes
+- All modules use shadcn/ui components (Card, Table, Badge, Button, Input, Tabs, Progress)
+- All modules use lucide-react icons
+- Routers use dynamic imports with consistent getModule(id) export pattern
+- Many modules use Tabs component for multiple views (COD hub-wise, Ledger chart of accounts, etc.)
+- Finance modules are the most comprehensive with 8 different financial sub-systems
+- HRM Payroll and Finance Payroll are separate modules with different focuses (HR vs Finance perspective)
+
+---
+Task ID: portal-modules-finance-hrm-crm-fix
+Agent: Full-Stack Developer
+Task: Verify and fix all Finance, HRM, CRM portal module files
+
+All 20 requested files already existed. Audit performed, bugs found and fixed:
+
+**Files verified (already present, no changes needed):**
+- `src/components/nagadfast/portals/finance/financeRouter.ts`
+- `src/components/nagadfast/portals/finance/modules/CODManagement.tsx`
+- `src/components/nagadfast/portals/finance/modules/RiderCommission.tsx`
+- `src/components/nagadfast/portals/finance/modules/GeneralLedger.tsx`
+- `src/components/nagadfast/portals/finance/modules/AuditTrail.tsx`
+- `src/components/nagadfast/portals/hrm/hrmRouter.ts`
+- `src/components/nagadfast/portals/hrm/modules/Recruitment.tsx`
+- `src/components/nagadfast/portals/hrm/modules/EmployeeList.tsx`
+- `src/components/nagadfast/portals/hrm/modules/HRMAttendance.tsx`
+- `src/components/nagadfast/portals/crm/crmRouter.ts`
+- `src/components/nagadfast/portals/crm/modules/LeadManagement.tsx`
+- `src/components/nagadfast/portals/crm/modules/Customer360.tsx`
+- `src/components/nagadfast/portals/crm/modules/CampaignManager.tsx`
+
+**Files fixed:**
+- `src/components/nagadfast/portals/hrm/modules/LeaveManagement.tsx` — CRITICAL: Rewrote entire file. Had Bengali numerals (৫০০, ৬০০) inside Tailwind class names (e.g., `from-pink-৫০০`) which broke all styling. Also fixed Bengali numerals in JSX attributes (p-৪, gap-৩, etc.)
+- `src/components/nagadfast/portals/hrm/modules/HRMPayroll.tsx` — Fixed 7 missing ৳ symbols in salary amounts and department budget fields
+- `src/components/nagadfast/portals/finance/modules/MerchantSettlement.tsx` — Fixed 1 missing ৳ in totalCOD field
+- `src/components/nagadfast/portals/finance/modules/FranchiseSettlement.tsx` — Fixed 1 missing ৳ in revenue field
+- `src/components/nagadfast/portals/finance/modules/VATAIT.tsx` — Fixed 1 missing ৳ in inputCredit field
+- `src/components/nagadfast/portals/finance/modules/Banking.tsx` — Fixed 4 missing ৳ in bank balances and transaction amounts
+- `src/components/nagadfast/portals/finance/modules/Payroll.tsx` — Fixed 1 missing ৳ in basic salary field
+- `src/components/nagadfast/portals/crm/modules/MerchantRelations.tsx` — Fixed 2 missing ৳ in monthlyVolume fields
+---
+Task: Recreate/fix all NagadFast portal module files (Merchant, Rider, Customer)
+All 37 files verified present and functional. 9 files had Bengali numeral bugs in Tailwind CSS classes (e.g., `from-orange-৫০০` → `from-orange-500`) which were fixed.
+
+**Merchant Router & Modules (19 files):**
+- `src/components/nagadfast/portals/merchant/merchantRouter.ts` — Verified correct (dynamic imports for 18 modules)
+- `src/components/nagadfast/portals/merchant/modules/OrderManagement.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/Inventory.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/merchant/modules/CourierDispatch.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/merchant/modules/Fulfillment.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/LabelPrint.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/BypassBooking.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/merchant/modules/AnalogBooking.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/MerchantCRM.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/merchant/modules/MarketingHub.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/WebsiteBuilder.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/NagadMartShop.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/merchant/modules/CODWallet.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/Billing.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/TeamManagement.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/Automation.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/Integrations.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/Settings.tsx` — Verified correct
+- `src/components/nagadfast/portals/merchant/modules/KYC.tsx` — Verified correct
+
+**Rider Router & Modules (10 files):**
+- `src/components/nagadfast/portals/rider/riderRouter.ts` — Verified correct (dynamic imports for 9 modules)
+- `src/components/nagadfast/portals/rider/modules/RouteTasks.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/rider/modules/BellScan.tsx` — Verified correct
+- `src/components/nagadfast/portals/rider/modules/OTPVerification.tsx` — Verified correct
+- `src/components/nagadfast/portals/rider/modules/RiderWallet.tsx` — Verified correct
+- `src/components/nagadfast/portals/rider/modules/Earnings.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/rider/modules/Leaderboard.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/rider/modules/Attendance.tsx` — Verified correct
+- `src/components/nagadfast/portals/rider/modules/Referral.tsx` — Fixed Bengali numerals in Tailwind classes
+- `src/components/nagadfast/portals/rider/modules/Profile.tsx` — Verified correct
+
+**Customer Router & Modules (8 files):**
+- `src/components/nagadfast/portals/customer/customerRouter.ts` — Verified correct (dynamic imports for 7 modules)
+- `src/components/nagadfast/portals/customer/modules/ParcelTracking.tsx` — Verified correct
+- `src/components/nagadfast/portals/customer/modules/MyOrders.tsx` — Verified correct
+- `src/components/nagadfast/portals/customer/modules/DigitalWallet.tsx` — Verified correct
+- `src/components/nagadfast/portals/customer/modules/Transactions.tsx` — Verified correct
+- `src/components/nagadfast/portals/customer/modules/DisputeReturn.tsx` — Verified correct
+- `src/components/nagadfast/portals/customer/modules/HelpCenter.tsx` — Verified correct
+- `src/components/nagadfast/portals/customer/modules/CustomerProfile.tsx` — Verified correct
+
+**Total: 37 files verified/fixed. Lint passes clean.**
+---
+Task ID: portal-modules-recreate
+Agent: Main Orchestrator
+Task: Recreate all portal module files for AI Command, BI, Call Center, and Support portals
+
+Files created/rewritten (21 modules + 3 routers = 24 total):
+
+AI COMMAND PORTAL:
+- src/components/nagadfast/portals/ai-command/aiCommandRouter.ts
+- src/components/nagadfast/portals/ai-command/modules/FraudDetection.tsx
+- src/components/nagadfast/portals/ai-command/modules/VoiceAgent.tsx
+- src/components/nagadfast/portals/ai-command/modules/RouteOptimization.tsx
+- src/components/nagadfast/portals/ai-command/modules/DemandForecasting.tsx
+- src/components/nagadfast/portals/ai-command/modules/AIRecommendation.tsx
+- src/components/nagadfast/portals/ai-command/modules/SentimentAnalysis.tsx
+- src/components/nagadfast/portals/ai-command/modules/BotProtection.tsx
+- src/components/nagadfast/portals/ai-command/modules/SupportAI.tsx
+- src/components/nagadfast/portals/ai-command/modules/ZoneDemand.tsx
+- src/components/nagadfast/portals/ai-command/modules/WorkflowStudio.tsx
+
+BI PORTAL:
+- src/components/nagadfast/portals/bi/biRouter.ts
+- src/components/nagadfast/portals/bi/modules/SalesReport.tsx
+- src/components/nagadfast/portals/bi/modules/OperationsReport.tsx
+- src/components/nagadfast/portals/bi/modules/FinanceReport.tsx
+- src/components/nagadfast/portals/bi/modules/CustomDashboards.tsx
+
+CALL CENTER PORTAL:
+- src/components/nagadfast/portals/call-center/callCenterRouter.ts
+- src/components/nagadfast/portals/call-center/modules/ActiveCalls.tsx
+- src/components/nagadfast/portals/call-center/modules/AIMonitor.tsx
+- src/components/nagadfast/portals/call-center/modules/CallQueue.tsx
+- src/components/nagadfast/portals/call-center/modules/AgentManager.tsx
+
+SUPPORT PORTAL:
+- src/components/nagadfast/portals/support/supportRouter.ts
+- src/components/nagadfast/portals/support/modules/TicketManager.tsx
+- src/components/nagadfast/portals/support/modules/LiveChat.tsx
+- src/components/nagadfast/portals/support/modules/KnowledgeBase.tsx
+
+Notes:
+- All modules use 'use client' directive
+- All use shadcn/ui: Card, CardContent, CardHeader, CardTitle, Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Button, Input, Progress
+- All use lucide-react icons with Tailwind CSS and dark mode support (dark: prefixes)
+- All contain Bengali mock data
+- AI modules have purple gradient accents (from-purple-500/600, bg-purple-600/700)
+- All Tailwind CSS classes use ASCII numerals (critical fix from previous version)
+- Lint passes with zero errors
