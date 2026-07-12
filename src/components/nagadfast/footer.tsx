@@ -82,8 +82,8 @@ export default function Footer() {
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#C41E3A] shadow-lg shadow-primary/20">
                 <Zap className="h-5 w-5 text-white" strokeWidth={2.5} />
               </div>
-              <span className="text-xl font-extrabold text-primary-foreground">
-                নাগাদফাস্ট
+              <span className="text-xl font-extrabold">
+                <span style={{ color: '#F26522' }}>নগদ</span><span style={{ color: '#C41E3A' }}>ফাস্ট</span>
               </span>
             </div>
 
@@ -200,7 +200,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-sm text-primary-foreground/30">
-            © ২০২৫ নাগাদফাস্ট। সর্বস্বত্ব সংরক্ষিত।
+            © ২০২৫ নগদফাস্ট। সর্বস্বত্ব সংরক্ষিত।
           </p>
           <p className="text-sm text-primary-foreground/30">
             বিকাশ | নগদ | রকেট | ক্রেডিট/ডেবিট কার্ড

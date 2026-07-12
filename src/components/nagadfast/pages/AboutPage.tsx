@@ -134,7 +134,7 @@ const team = [
   {
     name: 'মো: আরিফ হোসেন',
     title: 'ফাউন্ডার ও সিইও',
-    bio: '১৫+ বছরের অভিজ্ঞতা। লজিস্টিকস ও টেক ইন্ডাস্ট্রিতে নেতৃত্ব দিয়ে নাগাদফাস্ট প্রতিষ্ঠা করেছেন।',
+    bio: '১৫+ বছরের অভিজ্ঞতা। লজিস্টিকস ও টেক ইন্ডাস্ট্রিতে নেতৃত্ব দিয়ে নগদফাস্ট প্রতিষ্ঠা করেছেন।',
     initials: 'আর',
     color: 'bg-primary text-white',
   },
@@ -232,7 +232,7 @@ export default function AboutPage() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6"
           >
-            নাগাদফাস্ট <span className="text-gradient">সম্পর্কে</span>
+            নগদফাস্ট <span className="text-gradient">সম্পর্কে</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -257,7 +257,7 @@ export default function AboutPage() {
 
       {/* ═══════ OUR STORY ═══════ */}
       <Section>
-        <SectionHeading tag="আমাদের গল্প" title="নাগাদফাস্টের <span class='text-gradient'>যাত্রা</span>" />
+        <SectionHeading tag="আমাদের গল্প" title="নগদফাস্টের <span class='text-gradient'>যাত্রা</span>" />
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -266,7 +266,7 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
           >
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-6">
-              ২০২০ সালে বাংলাদেশের লজিস্টিকস খাতে বিপ্লব আনতে নাগাদফাস্ট যাত্রা শুরু করে। আমাদের লক্ষ্য ছিল সহজ, দ্রুত এবং নির্ভরযোগ্য কুরিয়ার সেবা পৌঁছে দেওয়া বাংলাদেশের প্রতিটি প্রান্তে।
+              ২০২০ সালে বাংলাদেশের লজিস্টিকস খাতে বিপ্লব আনতে নগদফাস্ট যাত্রা শুরু করে। আমাদের লক্ষ্য ছিল সহজ, দ্রুত এবং নির্ভরযোগ্য কুরিয়ার সেবা পৌঁছে দেওয়া বাংলাদেশের প্রতিটি প্রান্তে।
             </p>
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-6">
               AI-পাওয়ার্ড রুট অপটিমাইজেশন, রিয়েল-টাইম ট্র্যাকিং এবং শক্তিশালী টেকনোলজি আর্কিটেকচার দিয়ে আমরা দেশের কুরিয়ার শিল্পে নতুন মাত্রা যোগ করেছি।
@@ -285,7 +285,7 @@ export default function AboutPage() {
               <h3 className="text-lg font-bold text-foreground mb-6">মূল মাইলফলক</h3>
               <div className="space-y-5">
                 {[
-                  { year: '২০২০', event: 'নাগাদফাস্ট প্রতিষ্ঠা' },
+                  { year: '২০২০', event: 'নগদফাস্ট প্রতিষ্ঠা' },
                   { year: '২০২১', event: '১,০০০+ মার্চেন্ট মাইলফলক' },
                   { year: '২০২২', event: '৬৪ জেলায় সম্পূর্ণ কভারেজ' },
                   { year: '২০২৩', event: '১ কোটি পার্সেল ডেলিভারি' },
@@ -380,7 +380,7 @@ export default function AboutPage() {
         <SectionHeading
           tag="লিডারশিপ"
           title="আমাদের <span class='text-gradient'>টিম</span>"
-          subtitle="অভিজ্ঞ ও উদ্ভাবনী নেতৃত্ব দিয়ে নাগাদফাস্ট এগিয়ে যাচ্ছে"
+          subtitle="অভিজ্ঞ ও উদ্ভাবনী নেতৃত্ব দিয়ে নগদফাস্ট এগিয়ে যাচ্ছে"
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {team.map((member, i) => (
@@ -448,7 +448,7 @@ export default function AboutPage() {
       <Section className="bg-muted/30">
         <SectionHeading
           tag="কেন আমরা"
-          title="কেন <span class='text-gradient'>নাগাদফাস্ট</span> বেছে নেবেন?"
+          title="কেন <span class='text-gradient'>নগদফাস্ট</span> বেছে নেবেন?"
           subtitle="আমাদের অনন্য ফিচারগুলো আমাদের প্রতিযোগীদের থেকে আলাদা করে"
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -478,7 +478,7 @@ export default function AboutPage() {
         <SectionHeading
           tag="আমাদের পরিবার"
           title="সিস্টার <span class='text-gradient'>কনসার্ন</span>"
-          subtitle="নাগাদফাস্ট পরিবারের অন্যান্য উদ্যোগ"
+          subtitle="নগদফাস্ট পরিবারের অন্যান্য উদ্যোগ"
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
           {sisterConcerns.map((sc, i) => (
@@ -518,7 +518,7 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
-              নাগাদফাস্টে যোগ দিন
+              নগদফাস্টে যোগ দিন
             </h2>
             <p className="text-white/80 text-base sm:text-lg mb-8 max-w-xl mx-auto">
               মার্চেন্ট হিসেবে নিবন্ধন করুন এবং দ্রুত ডেলিভারি সেবা উপভোগ করুন

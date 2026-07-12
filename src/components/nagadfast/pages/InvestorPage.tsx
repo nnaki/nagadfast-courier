@@ -88,7 +88,7 @@ const keyMetrics = [
 ];
 
 const timeline = [
-  { year: '২০২০', title: 'প্রতিষ্ঠা', description: 'নাগাদফাস্ট যাত্রা শুরু — ৫ জনের ছোট টিম নিয়ে', icon: Rocket },
+  { year: '২০২০', title: 'প্রতিষ্ঠা', description: 'নগদফাস্ট যাত্রা শুরু — ৫ জনের ছোট টিম নিয়ে', icon: Rocket },
   { year: '২০২১', title: '১,০০০ মার্চেন্ট', description: 'প্রথম বছরেই ১,০০০+ মার্চেন্ট অনবোর্ড', icon: Store },
   { year: '২০২২', title: '১০,০০০ মার্চেন্ট, সিরিজ A', description: 'দ্রুত বৃদ্ধি ও প্রথম ফান্ডিং রাউন্ড সম্পন্ন', icon: Banknote },
   { year: '২০২৩', title: '৬৪ জেলায় কভারেজ', description: 'সারা বাংলাদেশ কভারেজ ও AI রুট অপটিমাইজেশন', icon: Globe },
@@ -179,7 +179,7 @@ export default function InvestorPage() {
             </Badge>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white mb-6 leading-tight">
-              নাগাদফাস্টে <span className="text-gradient">বিনিয়োগের সুযোগ</span>
+              নগদফাস্টে <span className="text-gradient">বিনিয়োগের সুযোগ</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-white/60 mb-10 max-w-2xl mx-auto leading-relaxed">
@@ -246,7 +246,7 @@ export default function InvestorPage() {
               বিশাল <span className="text-gradient">বাজারের</span> সম্ভাবনা
             </h2>
             <p className="text-muted-foreground text-lg">
-              বাংলাদেশের ই-কমার্স মার্কেট ২৫%+ CAGR হারে বর্ধনশীল — নাগাদফাস্ট এই সুযোগ কাজে লাগাচ্ছে
+              বাংলাদেশের ই-কমার্স মার্কেট ২৫%+ CAGR হারে বর্ধনশীল — নগদফাস্ট এই সুযোগ কাজে লাগাচ্ছে
             </p>
           </motion.div>
 
@@ -412,7 +412,7 @@ export default function InvestorPage() {
               পারফরম্যান্স <span className="text-gradient">ড্যাশবোর্ড</span>
             </h2>
             <p className="text-muted-foreground text-lg">
-              নাগাদফাস্টের প্রধান ব্যবসায়িক সূচকাংক
+              নগদফাস্টের প্রধান ব্যবসায়িক সূচকাংক
             </p>
           </motion.div>
 

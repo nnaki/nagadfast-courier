@@ -112,7 +112,7 @@ export default function AppDownloadSection() {
                           <div className="h-2.5 w-2.5 rounded-sm bg-primary" />
                         </div>
                         <span className="text-xs font-bold text-primary-foreground">
-                          নাগাদফাস্ট
+                          <span style={{ color: '#F26522' }}>নগদ</span><span style={{ color: '#C41E3A' }}>ফাস্ট</span>
                         </span>
                       </div>
                       <p className="text-lg font-extrabold text-primary-foreground">

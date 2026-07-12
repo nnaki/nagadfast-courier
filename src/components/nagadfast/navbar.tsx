@@ -105,8 +105,8 @@ function Logo() {
 
       {/* Brand text */}
       <div className="flex flex-col">
-        <span className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#1a1a1a] dark:text-white">
-          নাগাদফাস্ট
+        <span className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight">
+          <span style={{ color: '#F26522' }}>নগদ</span><span style={{ color: '#C41E3A' }}>ফাস্ট</span>
         </span>
         <span className="hidden sm:block text-[10px] font-medium leading-none tracking-widest text-[#F26522]/80 uppercase">
           AI Logistics
@@ -191,8 +191,8 @@ function MobileMenu({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F26522] to-[#C41E3A]">
               <Zap className="h-5 w-5 text-white" fill="white" />
             </div>
-            <span className="text-lg font-extrabold text-[#1a1a1a] dark:text-white">
-              নাগাদফাস্ট
+            <span className="text-lg font-extrabold">
+              <span style={{ color: '#F26522' }}>নগদ</span><span style={{ color: '#C41E3A' }}>ফাস্ট</span>
             </span>
           </SheetTitle>
           <SheetDescription className="sr-only">

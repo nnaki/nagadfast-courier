@@ -202,8 +202,8 @@ function SidebarContent({
         </div>
         {!collapsed && (
           <div className="flex flex-col min-w-0">
-            <span className="text-base font-bold tracking-tight text-foreground leading-tight">
-              নাগাদফাস্ট
+            <span className="text-base font-bold tracking-tight leading-tight">
+              <span style={{ color: '#F26522' }}>নগদ</span><span style={{ color: '#C41E3A' }}>ফাস্ট</span>
             </span>
             <span
               className="text-[11px] font-medium leading-tight truncate"

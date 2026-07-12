@@ -49,7 +49,7 @@ const featuredPost: BlogPost = {
   title: '২০২৫ সালে বাংলাদেশের ই-কমার্স লজিস্টিক্স: ট্রেন্ড ও প্রেডিকশন',
   excerpt: 'এই বছর বাংলাদেশের ই-কমার্স লজিস্টিক্স সেক্টরে বড় পরিবর্তন আসছে। AI-চালিত রুট অপটিমাইজেশন, সেম-ডে ডেলিভারি এক্সপ্যানশন এবং গ্রিন লজিস্টিক্স নিয়ে বিস্তারিত আলোচনা করা হয়েছে।',
   category: 'ই-কমার্স',
-  author: 'নাগাদফাস্ট টিম',
+  author: 'নগদফাস্ট টিম',
   date: '১৫ মে, ২০২৫',
   readTime: '৮ মিনিট পড়া',
   icon: TrendingUp,
@@ -59,10 +59,10 @@ const featuredPost: BlogPost = {
 const blogPosts: BlogPost[] = [
   {
     id: 1,
-    title: 'AI দিয়ে কীভাবে ডেলিভারি রুট অপটিমাইজ করছে নাগাদফাস্ট',
+    title: 'AI দিয়ে কীভাবে ডেলিভারি রুট অপটিমাইজ করছে নগদফাস্ট',
     excerpt: 'মেশিন লার্নিং অ্যালগরিদম ব্যবহার করে রিয়েল-টাইমে সেরা ডেলিভারি রুট নির্ধারণ করছি আমরা।',
     category: 'টেকনোলজি',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '১২ মে, ২০২৫',
     readTime: '১০ মিনিট',
     icon: Route,
@@ -73,7 +73,7 @@ const blogPosts: BlogPost[] = [
     title: 'COD ব্যবসার জন্য ৫টি গুরুত্বপূর্ণ টিপস',
     excerpt: 'ক্যাশ অন ডেলিভারি ব্যবসাকে লাভজনক করতে এই ৫টি কৌশল মেনে চলুন।',
     category: 'ব্যবসা',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '১০ মে, ২০২৫',
     readTime: '৫ মিনিট',
     icon: Briefcase,
@@ -84,7 +84,7 @@ const blogPosts: BlogPost[] = [
     title: 'ঢাকার ভিতরে সেম-ডে ডেলিভারি: কীভাবে কাজ করে',
     excerpt: 'সকালে অর্ডার, বিকালে ডেলিভারি — ঢাকার সেম-ডে ডেলিভারির পেছনের পুরো প্রক্রিয়া।',
     category: 'লজিস্টিক্স',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '৮ মে, ২০২৫',
     readTime: '৭ মিনিট',
     icon: Truck,
@@ -95,7 +95,7 @@ const blogPosts: BlogPost[] = [
     title: 'ছোট ব্যবসার জন্য সেরা কুরিয়ার সার্ভিস কীভাবে বেছে নেবেন',
     excerpt: 'নতুন ই-কমার্স ব্যবসায়িদের জন্য কুরিয়ার সার্ভিস বাছাইয়ের সম্পূর্ণ গাইড।',
     category: 'ই-কমার্স',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '৫ মে, ২০২৫',
     readTime: '৬ মিনিট',
     icon: ShoppingCart,
@@ -103,10 +103,10 @@ const blogPosts: BlogPost[] = [
   },
   {
     id: 5,
-    title: 'নাগাদফাস্টের নতুন ওয়্যারহাউজ ম্যানেজমেন্ট সিস্টেম',
+    title: 'নগদফাস্টের নতুন ওয়্যারহাউজ ম্যানেজমেন্ট সিস্টেম',
     excerpt: 'নতুন ওয়্যারহাউজ সিস্টেমে ইনভেন্টরি ম্যানেজমেন্ট এখন আরও দ্রুত ও নির্ভুল।',
     category: 'কোম্পানি নিউজ',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '৩ মে, ২০২৫',
     readTime: '৪ মিনিট',
     icon: Warehouse,
@@ -117,7 +117,7 @@ const blogPosts: BlogPost[] = [
     title: 'রিটার্ন ম্যানেজমেন্ট: ই-কমার্স ব্যবসার চ্যালেঞ্জ',
     excerpt: 'রিটার্ন পার্সেল হ্যান্ডেলিং কীভাবে ই-কমার্স ব্যবসার লাভজনকতা বাড়ায়।',
     category: 'ই-কমার্স',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '১ মে, ২০২৫',
     readTime: '৮ মিনিট',
     icon: RotateCcw,
@@ -128,7 +128,7 @@ const blogPosts: BlogPost[] = [
     title: '৬৪ জেলায় ডেলিভারি: লজিস্টিক্স চ্যালেঞ্জ ও সমাধান',
     excerpt: 'বাংলাদেশের ৬৪ জেলায় ডেলিভারি নিশ্চিত করতে আমরা কী কী চ্যালেঞ্জের মোকাবেলা করি।',
     category: 'লজিস্টিক্স',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '২৮ এপ্রিল, ২০২৫',
     readTime: '১২ মিনিট',
     icon: MapPin,
@@ -137,9 +137,9 @@ const blogPosts: BlogPost[] = [
   {
     id: 8,
     title: 'গ্রিন লজিস্টিক্স: পরিবেশবান্ধব ডেলিভারির ভবিষ্যৎ',
-    excerpt: 'ইলেকট্রিক ভেহিকেল ও সাসটেইনেবল প্যাকেজিংয়ে নাগাদফাস্টের উদ্যোগ।',
+    excerpt: 'ইলেকট্রিক ভেহিকেল ও সাসটেইনেবল প্যাকেজিংয়ে নগদফাস্টের উদ্যোগ।',
     category: 'টেকনোলজি',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '২৫ এপ্রিল, ২০২৫',
     readTime: '৬ মিনিট',
     icon: Leaf,
@@ -147,10 +147,10 @@ const blogPosts: BlogPost[] = [
   },
   {
     id: 9,
-    title: 'নাগাদফাস্ট অ্যাপ ৩.০: নতুন ফিচার ও আপডেট',
+    title: 'নগদফাস্ট অ্যাপ ৩.০: নতুন ফিচার ও আপডেট',
     excerpt: 'নতুন UI, রিয়েল-টাইম ট্র্যাকিং ও আরও অনেক ফিচার নিয়ে এলো অ্যাপ ৩.০।',
     category: 'কোম্পানি নিউজ',
-    author: 'নাগাদফাস্ট টিম',
+    author: 'নগদফাস্ট টিম',
     date: '২২ এপ্রিল, ২০২৫',
     readTime: '৫ মিনিট',
     icon: Smartphone,
@@ -232,7 +232,7 @@ export default function BlogPage() {
           >
             <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-primary/10 text-primary border-primary/20 mb-6">
               <BookOpen className="mr-1.5 h-3.5 w-3.5" />
-              নাগাদফাস্ট ব্লগ
+              নগদফাস্ট ব্লগ
             </Badge>
           </motion.div>
 
@@ -418,7 +418,7 @@ export default function BlogPage() {
                   </div>
 
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground mb-4">
-                    নাগাদফাস্ট <span className="text-gradient">নিউজলেটার</span>
+                    নগদফাস্ট <span className="text-gradient">নিউজলেটার</span>
                   </h2>
                   <p className="text-muted-foreground mb-8">
                     প্রতি সপ্তাহে লজিস্টিক্স ও ই-কমার্সের সর্বশেষ আপডেট পান

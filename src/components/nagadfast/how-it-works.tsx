@@ -74,7 +74,7 @@ export default function HowItWorksSection() {
             Simple. Fast. Reliable.
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground mb-4">
-            How NagadFast
+            How <span style={{ color: '#F26522' }}>Nagad</span><span style={{ color: '#C41E3A' }}>Fast</span>
             <span className="text-gradient"> Works</span>
           </h2>
           <p className="text-lg text-muted-foreground">

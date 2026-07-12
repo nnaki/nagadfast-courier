@@ -70,7 +70,7 @@ const counterCards = [
 const heroSlides = [
   {
     image: '/hero-images/hero-delivery-rider.png',
-    alt: 'নাগাদফাস্ট ডেলিভারি রাইডার',
+    alt: 'নগদফাস্ট ডেলিভারি রাইডার',
     badge: '🚀 রিয়েল-টাইম ডেলিভারি',
     title: 'আপনার পার্সেল, এখন',
     titleHighlight: 'দ্রুততম গতিতে',
@@ -78,7 +78,7 @@ const heroSlides = [
   },
   {
     image: '/hero-images/hero-warehouse-ops.png',
-    alt: 'নাগাদফাস্ট হাব অপারেশন',
+    alt: 'নগদফাস্ট হাব অপারেশন',
     badge: '📦 স্মার্ট হাব ম্যানেজমেন্ট',
     title: 'স্মার্ট অপারেশনস,',
     titleHighlight: 'ফলো-দ্য-সান প্রসেসিং',
@@ -86,7 +86,7 @@ const heroSlides = [
   },
   {
     image: '/hero-images/hero-merchant-ecommerce.png',
-    alt: 'নাগাদফাস্ট মার্চেন্ট',
+    alt: 'নগদফাস্ট মার্চেন্ট',
     badge: '💰 COD সেটেলমেন্ট ২৪ ঘন্টায়',
     title: 'আপনার বিক্রি বাড়ান,',
     titleHighlight: 'স্মার্ট কমার্স টুলস দিয়ে',

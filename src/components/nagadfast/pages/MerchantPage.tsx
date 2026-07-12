@@ -78,7 +78,7 @@ function HeroSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
           >
-            আপনার ই-কমার্স ব্যবসা দ্রুত বৃদ্ধি করুন নাগাদফাস্টের সাথে। দৈনিক আনলিমিটেড পিকআপ,
+            আপনার ই-কমার্স ব্যবসা দ্রুত বৃদ্ধি করুন নগদফাস্টের সাথে। দৈনিক আনলিমিটেড পিকআপ,
             ২৪ ঘন্টায় COD সেটেলমেন্ট এবং ৬৪ জেলায় ডেলিভারি গ্যারান্টি।
           </motion.p>
 
@@ -194,7 +194,7 @@ function FeaturesSection() {
           className="text-center mb-14 sm:mb-16"
         >
           <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">
-            কেন নাগাদফাস্ট?
+            কেন নগদফাস্ট?
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
             মার্চেন্টদের জন্য <span className="text-gradient">বিশেষ ফিচার</span>
@@ -281,7 +281,7 @@ function HowItWorksSection() {
             মার্চেন্ট হিসেবে <span className="text-gradient">কিভাবে শুরু করবেন?</span>
           </h2>
           <p className="text-lg text-muted-foreground">
-            মাত্র ৪টি সহজ ধাপে শুরু করুন নাগাদফাস্টের সাথে
+            মাত্র ৪টি সহজ ধাপে শুরু করুন নগদফাস্টের সাথে
           </p>
         </motion.div>
 
@@ -718,7 +718,7 @@ const merchantTestimonials = [
     name: 'রাকিব হাসান',
     business: 'ফ্যাশনহাব বিডি',
     role: 'প্রতিষ্ঠাতা',
-    quote: 'নাগাদফাস্টের সাথে কাজ করার পর আমাদের ডেলিভারি স্পিড ৪০% বেড়েছে। অ্যাডভান্সড ড্যাশবোর্ডে সব রিপোর্ট এক জায়গায় পাই।',
+    quote: 'নগদফাস্টের সাথে কাজ করার পর আমাদের ডেলিভারি স্পিড ৪০% বেড়েছে। অ্যাডভান্সড ড্যাশবোর্ডে সব রিপোর্ট এক জায়গায় পাই।',
     rating: 5,
     color: 'from-[#F26522] to-[#D4541A]',
   },
@@ -765,7 +765,7 @@ function TestimonialsSection() {
             সফল মার্চেন্টরা <span className="text-gradient">কী বলেন</span>
           </h2>
           <p className="text-lg text-muted-foreground">
-            নাগাদফাস্টে ব্যবসা বৃদ্ধি করা মার্চেন্টদের অভিজ্ঞতা
+            নগদফাস্টে ব্যবসা বৃদ্ধি করা মার্চেন্টদের অভিজ্ঞতা
           </p>
         </motion.div>
 
@@ -846,7 +846,7 @@ function CTASection() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6 leading-tight max-w-4xl mx-auto"
             >
-              আজই নাগাদফাস্ট
+              আজই নগদফাস্ট
               <br />
               <span className="bg-gradient-to-r from-[#F26522] to-amber-400 bg-clip-text text-transparent">
                 মার্চেন্ট হন
@@ -859,7 +859,7 @@ function CTASection() {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="text-lg sm:text-xl text-white/50 mb-10 max-w-2xl mx-auto leading-relaxed"
             >
-              ১০,০০০+ মার্চেন্ট ইতোমধ্যে নাগাদফাস্টে শিপিং করছেন। আপনিও যোগ দিন এবং সুপারস্পিড ডেলিভারি উপভোগ করুন।
+              ১০,০০০+ মার্চেন্ট ইতোমধ্যে নগদফাস্টে শিপিং করছেন। আপনিও যোগ দিন এবং সুপারস্পিড ডেলিভারি উপভোগ করুন।
             </motion.p>
 
             <motion.div

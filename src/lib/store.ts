@@ -144,12 +144,12 @@ export const pageMeta: Record<PublicPage, { label: string; labelEn: string; desc
   pricing: { label: 'প্রাইসিং', labelEn: 'Pricing', description: 'সকল ডেলিভারি সার্ভিসের বিস্তারিত মূল্য' },
   coverage: { label: 'কভারেজ', labelEn: 'Coverage', description: '৬৪ জেলায় সম্পূর্ণ কভারেজ' },
   blog: { label: 'ব্লগ', labelEn: 'Blog', description: 'লজিস্টিকস সংক্রান্ত আপডেট ও আর্টিকেল' },
-  career: { label: 'ক্যারিয়ার', labelEn: 'Career', description: 'নাগাদফাস্টে যোগ দিন, আপনার ক্যারিয়ার গড়ুন' },
+  career: { label: 'ক্যারিয়ার', labelEn: 'Career', description: 'নগদফাস্টে যোগ দিন, আপনার ক্যারিয়ার গড়ুন' },
   developer: { label: 'ডেভেলপার API', labelEn: 'Developer API', description: 'API ডকুমেন্টেশন ও ইন্টিগ্রেশন গাইড' },
   calculator: { label: 'শিপিং ক্যালকুলেটর', labelEn: 'Calculator', description: 'আপনার পার্সেলের খরচ হিসাব করুন' },
   investor: { label: 'ইনভেস্টর', labelEn: 'Investor', description: 'কোম্পানির আর্থিক তথ্য ও বিনিয়োগ সুযোগ' },
   contact: { label: 'যোগাযোগ', labelEn: 'Contact', description: 'আমাদের সাথে যোগাযোগ করুন' },
-  about: { label: 'আমাদের সম্পর্কে', labelEn: 'About', description: 'নাগাদফাস্টের গল্প, মিশন ও ভিশন' },
+  about: { label: 'আমাদের সম্পর্কে', labelEn: 'About', description: 'নগদফাস্টের গল্প, মিশন ও ভিশন' },
   'demo-booking': { label: 'ডেমো বুকিং', labelEn: 'Demo Booking', description: 'ফ্রি ডেমো বুকিং করুন' },
 };
 

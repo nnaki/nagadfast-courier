@@ -99,7 +99,7 @@ export default function DemoBookingPage() {
             <span className="text-gradient">ফ্রি ডেমো বুক করুন</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }} className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            নাগাদফাস্টের সম্পূর্ণ সিস্টেম দেখুন — ড্যাশবোর্ড, ট্র্যাকিং, COD ম্যানেজমেন্ট সবকিছু।
+            নগদফাস্টের সম্পূর্ণ সিস্টেম দেখুন — ড্যাশবোর্ড, ট্র্যাকিং, COD ম্যানেজমেন্ট সবকিছু।
           </motion.p>
         </div>
       </section>

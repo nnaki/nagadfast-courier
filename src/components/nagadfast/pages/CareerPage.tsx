@@ -146,7 +146,7 @@ export default function CareerPage() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-foreground mb-4 leading-tight"
           >
-            নাগাদফাস্টে আপনার{' '}
+            নগদফাস্টে আপনার{' '}
             <span className="text-gradient">ক্যারিয়ার শুরু করুন</span>
           </motion.h1>
 
@@ -186,7 +186,7 @@ export default function CareerPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div variants={fadeUp} custom={0} className="text-center mb-12 sm:mb-16">
             <Badge variant="secondary" className="px-4 py-1.5 text-sm font-semibold bg-primary/10 text-primary border-primary/20 mb-4">
-              কেন নাগাদফাস্ট?
+              কেন নগদফাস্ট?
             </Badge>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground">
               কেন আমাদের সাথে <span className="text-gradient">কাজ করবেন</span>
@@ -318,7 +318,7 @@ export default function CareerPage() {
               আমাদের কাজের পরিবেশ
             </Badge>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground">
-              নাগাদফাস্টে <span className="text-gradient">কর্মজীবন</span>
+              নগদফাস্টে <span className="text-gradient">কর্মজীবন</span>
             </h2>
           </motion.div>
 

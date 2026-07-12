@@ -275,7 +275,7 @@ export default function DeveloperPage() {
             </FadeUp>
             <FadeUp delay={2}>
               <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                নাগাদফাস্ট API দিয়ে আপনার প্ল্যাটফর্মে কুরিয়ার সুবিধা যোগ করুন
+                নগদফাস্ট API দিয়ে আপনার প্ল্যাটফর্মে কুরিয়ার সুবিধা যোগ করুন
               </p>
             </FadeUp>
             <FadeUp delay={3}>
@@ -321,7 +321,7 @@ export default function DeveloperPage() {
               <span className="text-gradient">শুরু করুন</span> ৩ ধাপে
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              মাত্র কয়েক মিনিটে আপনার প্ল্যাটফর্মে নাগাদফাস্ট কুরিয়ার সুবিধা যোগ করুন
+              মাত্র কয়েক মিনিটে আপনার প্ল্যাটফর্মে নগদফাস্ট কুরিয়ার সুবিধা যোগ করুন
             </p>
           </FadeUp>
 
@@ -724,7 +724,7 @@ export default function DeveloperPage() {
                   ডেভেলপার হিসেবে <span className="text-gradient">শুরু করুন</span>
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-                  আজই রেজিস্ট্রেশন করুন এবং আপনার প্ল্যাটফর্মে নাগাদফাস্ট কুরিয়ার সুবিধা যোগ করুন
+                  আজই রেজিস্ট্রেশন করুন এবং আপনার প্ল্যাটফর্মে নগদফাস্ট কুরিয়ার সুবিধা যোগ করুন
                 </p>
                 <div className="flex flex-wrap gap-3 justify-center">
                   <Button

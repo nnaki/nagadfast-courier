@@ -65,7 +65,7 @@ export default function FinalCTASection() {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="text-lg sm:text-xl text-white/50 mb-10 max-w-2xl mx-auto leading-relaxed"
             >
-              10,000+ merchants already shipping smarter with NagadFast.
+              10,000+ merchants already shipping smarter with <span style={{ color: '#F26522' }}>Nagad</span><span style={{ color: '#C41E3A' }}>Fast</span>.
               Join them and deliver at the speed of now.
             </motion.p>
 

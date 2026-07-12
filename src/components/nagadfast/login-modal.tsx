@@ -182,7 +182,7 @@ export default function LoginModal({ open, onOpenChange }: LoginModalProps) {
           </div>
           <DialogTitle className="text-xl font-bold text-white leading-tight">লগইন করুন</DialogTitle>
           <DialogDescription className="text-white/80 text-sm mt-1">
-            আপনার নাগাদফাস্ট {currentPortalInfo?.label || ''} অ্যাকাউন্টে প্রবেশ করুন
+            আপনার <span style={{ color: '#F26522' }}>নগদ</span><span style={{ color: '#C41E3A' }}>ফাস্ট</span> {currentPortalInfo?.label || ''} অ্যাকাউন্টে প্রবেশ করুন
           </DialogDescription>
         </div>
 
